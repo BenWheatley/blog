@@ -1,4 +1,10 @@
 
+## 2026
+
+### January
+
+* [04 - Claude Code do's and don't's](2026/01/04-14.32.59.html)
+
 ## 2025
 
 ### June

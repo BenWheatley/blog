@@ -1,0 +1,76 @@
+<h1>Claude Code do's and don't's</h1>
+
+<p>AI is moving very quickly. Assume this post will be obsolete by April 2026.</p>
+
+<p>At the risk of having read too much into too few examples (ironically, one of the ways humans still beat AI is that we do this much more effectively than any machine learning system), here's my experience with one of the current leaders in GenAI as a coding assistant:</p>
+
+<ol style="display: flex; flex-direction: column; gap: 1em;">
+<li><strong>Don't</strong> use the chat interfaces. Yes, chat interfaces can make code, and it can even be good code, but command line tools like Claude Code have all the extra tooling (and possibly fine tuning to use that tooling) needed to turn a cycle of:
+
+<blockquote><pre>prompt
+do {
+  copy reply
+  paste reply into IDE
+  compile
+  test
+  copy test result
+  paste test result into chat window
+} while not done</pre></blockquote>
+
+into
+
+<blockquote><pre>prompt
+do {
+  answer questions and requests for permission
+} while not done
+</pre></blockquote></li>
+
+<li><strong>Do</strong> configure a test system. Preferably something the LLM can use directly, but even if you're testing something that's a matter of taste, e.g. video game difficulty balancing, make sure testing is easy.</li>
+
+<li>LLMs can write tests. <strong>Take advantage of this</strong> to get 100% test coverage if at all possible; sure, some things don't make sense to test, but for anything less than 100% make sure that a good reason and not just a voice in your head going "ugh" after you imagine yourself writing those tests.
+
+Remember, the usual human intuition about "100% test coverage is expensive" no longer applies: having an LLM churn out the equivalent of "I spent this month doing nothing but writing tests" costs about as much as a 30 minute meeting between you and your boss, even if both of you only earned the US federal minimum wage.</li>
+
+<li><strong>Never accept less than 100% pass rate from your tests</strong>. If you have 100% coverage and 98% of tests pass, your code is very broken. Watch out for this, as LLMs will still applaud themselves for 98%.</li>
+
+<li>LLMs know a lot about testing, but will also quite happily write their own testing system or try to install tools you may not want them to install, <strong>so you should pay attention here</strong>.</li>
+
+<li><strong>You still need to perform project management</strong>, don't just dive in with your next goal. Think sprint planning sessions, or something like that. This is because if you ask Claude Code to attempt a task which is only a bit beyond its competence, it won't warn you, it will just start churning out code and get into dumb loops and make edits to dozens of files and spit out a PR that either doesn't fix the problem, or does but introduces new ones. What you end up with will take so long to perform a real code review on that your valuable human time will get stuck in a cycle of dealing with merge conflicts from other developers (LLM assisted or otherwise) while the main branch gets updated before this solution is ever ready to merge.</li>
+
+<li><strong>LLMs can also assist with project management</strong>. Just as scrum masters don't need to estimate ticket complexity themselves and instead simply ask the devs for estimates, so too is your role here: ask the LLM itself to break down large tasks into small tasks, you shouldn't spend time on doing that yourself manually. My anecdotal experience is that taking some big task and asking an LLM to break it down into steps that would each take a normal developer less than 1.5 or 2 hours (durations I took from the METR study), result in, to my surprise almost total success. The reason for my surprise is that the METR study said this should only have worked on 50% of the tasks, therefore something weird is going on.</li>
+
+<li>You can give an LLM an entire sprint's worth of easy tasks to do, <strong>so long as each task is itself small</strong>. Even a TODO list will handle this, though when all the tasks on that list are done you may want to clear that file, because the LLM tends to mark items as done rather than remove them from the file.</li>
+
+<li><p>Those sprints will take a few hours of wall-clock time, during which your role is to think about the questions Claude Code gives you, and to perform code review on the PRs it makes. <strong>Do not blindly accept PRs</strong>: I know it was always tempting to skim-read PRs from other humans and respond "LGTM", and these models are good enough that it can be very tempting to <a href="https://simonwillison.net/2025/Mar/19/vibe-coding/" target="_blank">vibe code in the original sense (i.e. to blindly accept everything)</a>, but this is setting yourself up for a fall.</p>
+
+<p>When your preferred LLM is working correctly, the code it produces won't be hard to follow, it won't be hard to perform a PR; conversely, <strong>when the code it gives you is hard to follow, that's a warning sign that you need to intervene</strong>: pay down any technical debt, and/or make the requirements cleaner, and/or break the task down into smaller steps.</p></li>
+
+<li><strong>Technical debt is still a thing</strong>. The feel of the code that LLMs currently (early Jan 2026) churn out is still very much closer to "junior who specifically gets a kick out of writing code" than "senior who specifically describes themself as 'lazy' during job interviews as a positive selling point". Therefore, you should absolutely allocate "sprints" to just refactoring.</li>
+
+<li>LLMs can perform code review. They can put the result of the code review into a document, itemise it as tasks, and work through those tasks. <strong>You should look at this file before saying "yes"</strong>, as the items on it are not always going to be relevant for your business interests.</li>
+
+<li><strong>Business domain knowledge is important</strong>. One of the things I had Claude Code write for me was a game, and the LLM's code review of itself was worried about users cheating by editing their scores, or injecting JavaScript into the highscores chart because the name field was freeform text. These would be perfectly valid concerns if it wasn't a local-only game running in a web browser, where the user would be able to cheat from the console and the only person affected by a JS injection would be themselves.</li>
+</ol>
+
+<hr />
+
+<p>Tags:
+<a href='https://benwheatley.github.io/blog/tags.html#AI'>AI</a>, 
+<a href='https://benwheatley.github.io/blog/tags.html#Artificial intelligence'>Artificial intelligence</a>, 
+<a href='https://benwheatley.github.io/blog/tags.html#business'>business</a>, 
+<a href='https://benwheatley.github.io/blog/tags.html#Coding'>Coding</a>, 
+<a href='https://benwheatley.github.io/blog/tags.html#list'>list</a>, 
+<a href='https://benwheatley.github.io/blog/tags.html#Opinion'>Opinion</a>, 
+<a href='https://benwheatley.github.io/blog/tags.html#Programming'>Programming</a>, 
+<a href='https://benwheatley.github.io/blog/tags.html#software engineers'>software engineers</a>, 
+<a href='https://benwheatley.github.io/blog/tags.html#Technological Singularity'>Technological Singularity</a>, 
+<a href='https://benwheatley.github.io/blog/tags.html#Technology'>Technology</a>
+</p>
+
+<p>Categories:
+<a href='https://benwheatley.github.io/blog/categories.html#AI'>AI</a>, 
+<a href='https://benwheatley.github.io/blog/categories.html#Opinion'>Opinion</a>, 
+<a href='https://benwheatley.github.io/blog/categories.html#Professional'>Professional</a>, 
+<a href='https://benwheatley.github.io/blog/categories.html#Software'>Software</a>,
+<a href='https://benwheatley.github.io/blog/categories.html#Technology'>Technology</a>,
+</p>

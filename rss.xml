@@ -7,7 +7,90 @@
     <description>A blog about technology, AI, and various other topics</description>
     <language>en-gb</language>
     <atom:link href="https://benwheatley.github.io/blog/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sun, 22 Jun 2025 13:21:36 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 04 Jan 2026 14:32:59 +0000</lastBuildDate>
+    <item>
+      <title>Claude Code do's and don't's</title>
+      <link>https://benwheatley.github.io/blog/2026/01/04-14.32.59.html</link>
+      <description>&lt;h1&gt;Claude Code do&amp;#39;s and don&amp;#39;t&amp;#39;s&lt;/h1&gt;
+
+&lt;p&gt;AI is moving very quickly. Assume this post will be obsolete by April 2026.&lt;/p&gt;
+
+&lt;p&gt;At the risk of having read too much into too few examples (ironically, one of the ways humans still beat AI is that we do this much more effectively than any machine learning system), here&amp;#39;s my experience with one of the current leaders in GenAI as a coding assistant:&lt;/p&gt;
+
+&lt;ol style=&amp;quot;display: flex; flex-direction: column; gap: 1em;&amp;quot;&gt;
+&lt;li&gt;&lt;strong&gt;Don&amp;#39;t&lt;/strong&gt; use the chat interfaces. Yes, chat interfaces can make code, and it can even be good code, but command line tools like Claude Code have all the extra tooling (and possibly fine tuning to use that tooling) needed to turn a cycle of:
+
+&lt;blockquote&gt;&lt;pre&gt;prompt
+do {
+  copy reply
+  paste reply into IDE
+  compile
+  test
+  copy test result
+  paste test result into chat window
+} while not done&lt;/pre&gt;&lt;/blockquote&gt;
+
+into
+
+&lt;blockquote&gt;&lt;pre&gt;prompt
+do {
+  answer questions and requests for permission
+} while not done
+&lt;/pre&gt;&lt;/blockquote&gt;&lt;/li&gt;
+
+&lt;li&gt;&lt;strong&gt;Do&lt;/strong&gt; configure a test system. Preferably something the LLM can use directly, but even if you&amp;#39;re testing something that&amp;#39;s a matter of taste, e.g. video game difficulty balancing, make sure testing is easy.&lt;/li&gt;
+
+&lt;li&gt;LLMs can write tests. &lt;strong&gt;Take advantage of this&lt;/strong&gt; to get 100% test coverage if at all possible; sure, some things don&amp;#39;t make sense to test, but for anything less than 100% make sure that a good reason and not just a voice in your head going &amp;quot;ugh&amp;quot; after you imagine yourself writing those tests.
+
+Remember, the usual human intuition about &amp;quot;100% test coverage is expensive&amp;quot; no longer applies: having an LLM churn out the equivalent of &amp;quot;I spent this month doing nothing but writing tests&amp;quot; costs about as much as a 30 minute meeting between you and your boss, even if both of you only earned the US federal minimum wage.&lt;/li&gt;
+
+&lt;li&gt;&lt;strong&gt;Never accept less than 100% pass rate from your tests&lt;/strong&gt;. If you have 100% coverage and 98% of tests pass, your code is very broken. Watch out for this, as LLMs will still applaud themselves for 98%.&lt;/li&gt;
+
+&lt;li&gt;LLMs know a lot about testing, but will also quite happily write their own testing system or try to install tools you may not want them to install, &lt;strong&gt;so you should pay attention here&lt;/strong&gt;.&lt;/li&gt;
+
+&lt;li&gt;&lt;strong&gt;You still need to perform project management&lt;/strong&gt;, don&amp;#39;t just dive in with your next goal. Think sprint planning sessions, or something like that. This is because if you ask Claude Code to attempt a task which is only a bit beyond its competence, it won&amp;#39;t warn you, it will just start churning out code and get into dumb loops and make edits to dozens of files and spit out a PR that either doesn&amp;#39;t fix the problem, or does but introduces new ones. What you end up with will take so long to perform a real code review on that your valuable human time will get stuck in a cycle of dealing with merge conflicts from other developers (LLM assisted or otherwise) while the main branch gets updated before this solution is ever ready to merge.&lt;/li&gt;
+
+&lt;li&gt;&lt;strong&gt;LLMs can also assist with project management&lt;/strong&gt;. Just as scrum masters don&amp;#39;t need to estimate ticket complexity themselves and instead simply ask the devs for estimates, so too is your role here: ask the LLM itself to break down large tasks into small tasks, you shouldn&amp;#39;t spend time on doing that yourself manually. My anecdotal experience is that taking some big task and asking an LLM to break it down into steps that would each take a normal developer less than 1.5 or 2 hours (durations I took from the METR study), result in, to my surprise almost total success. The reason for my surprise is that the METR study said this should only have worked on 50% of the tasks, therefore something weird is going on.&lt;/li&gt;
+
+&lt;li&gt;You can give an LLM an entire sprint&amp;#39;s worth of easy tasks to do, &lt;strong&gt;so long as each task is itself small&lt;/strong&gt;. Even a TODO list will handle this, though when all the tasks on that list are done you may want to clear that file, because the LLM tends to mark items as done rather than remove them from the file.&lt;/li&gt;
+
+&lt;li&gt;&lt;p&gt;Those sprints will take a few hours of wall-clock time, during which your role is to think about the questions Claude Code gives you, and to perform code review on the PRs it makes. &lt;strong&gt;Do not blindly accept PRs&lt;/strong&gt;: I know it was always tempting to skim-read PRs from other humans and respond &amp;quot;LGTM&amp;quot;, and these models are good enough that it can be very tempting to &lt;a href=&amp;quot;https://simonwillison.net/2025/Mar/19/vibe-coding/&amp;quot; target=&amp;quot;_blank&amp;quot;&gt;vibe code in the original sense (i.e. to blindly accept everything)&lt;/a&gt;, but this is setting yourself up for a fall.&lt;/p&gt;
+
+&lt;p&gt;When your preferred LLM is working correctly, the code it produces won&amp;#39;t be hard to follow, it won&amp;#39;t be hard to perform a PR; conversely, &lt;strong&gt;when the code it gives you is hard to follow, that&amp;#39;s a warning sign that you need to intervene&lt;/strong&gt;: pay down any technical debt, and/or make the requirements cleaner, and/or break the task down into smaller steps.&lt;/p&gt;&lt;/li&gt;
+
+&lt;li&gt;&lt;strong&gt;Technical debt is still a thing&lt;/strong&gt;. The feel of the code that LLMs currently (early Jan 2026) churn out is still very much closer to &amp;quot;junior who specifically gets a kick out of writing code&amp;quot; than &amp;quot;senior who specifically describes themself as &amp;#39;lazy&amp;#39; during job interviews as a positive selling point&amp;quot;. Therefore, you should absolutely allocate &amp;quot;sprints&amp;quot; to just refactoring.&lt;/li&gt;
+
+&lt;li&gt;LLMs can perform code review. They can put the result of the code review into a document, itemise it as tasks, and work through those tasks. &lt;strong&gt;You should look at this file before saying &amp;quot;yes&amp;quot;&lt;/strong&gt;, as the items on it are not always going to be relevant for your business interests.&lt;/li&gt;
+
+&lt;li&gt;&lt;strong&gt;Business domain knowledge is important&lt;/strong&gt;. One of the things I had Claude Code write for me was a game, and the LLM&amp;#39;s code review of itself was worried about users cheating by editing their scores, or injecting JavaScript into the highscores chart because the name field was freeform text. These would be perfectly valid concerns if it wasn&amp;#39;t a local-only game running in a web browser, where the user would be able to cheat from the console and the only person affected by a JS injection would be themselves.&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;hr /&gt;
+
+&lt;p&gt;Tags:
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#AI&amp;#39;&gt;AI&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#Artificial intelligence&amp;#39;&gt;Artificial intelligence&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#business&amp;#39;&gt;business&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#Coding&amp;#39;&gt;Coding&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#list&amp;#39;&gt;list&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#Opinion&amp;#39;&gt;Opinion&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#Programming&amp;#39;&gt;Programming&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#software engineers&amp;#39;&gt;software engineers&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#Technological Singularity&amp;#39;&gt;Technological Singularity&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#Technology&amp;#39;&gt;Technology&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;p&gt;Categories:
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/categories.html#AI&amp;#39;&gt;AI&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/categories.html#Opinion&amp;#39;&gt;Opinion&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/categories.html#Professional&amp;#39;&gt;Professional&lt;/a&gt;, 
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/categories.html#Software&amp;#39;&gt;Software&lt;/a&gt;,
+&lt;a href=&amp;#39;https://benwheatley.github.io/blog/categories.html#Technology&amp;#39;&gt;Technology&lt;/a&gt;,
+&lt;/p&gt;
+</description>
+      <pubDate>Sun, 04 Jan 2026 14:32:59 +0000</pubDate>
+      <guid isPermaLink="true">https://benwheatley.github.io/blog/2026/01/04-14.32.59.html</guid>
+    </item>
     <item>
       <title>"It isn't magic"</title>
       <link>https://benwheatley.github.io/blog/2025/06/22-13.21.36.html</link>
@@ -1543,37 +1626,6 @@ if not finished, go to #marker&lt;/pre&gt;
 </description>
       <pubDate>Mon, 20 Feb 2023 19:25:29 +0000</pubDate>
       <guid isPermaLink="true">https://benwheatley.github.io/blog/2023/02/20-19.25.29.html</guid>
-    </item>
-    <item>
-      <title>AGI to match open tags except XHTML self-contained tags</title>
-      <link>https://benwheatley.github.io/blog/2022/12/13-20.26.24.html</link>
-      <description>&lt;h1&gt;AGI to match open tags except XHTML self-contained tags&lt;/h1&gt;
-&lt;p&gt;Creating an AGI is a terrible idea. It is a fool&amp;#39;s errand, a misguided attempt to play god. We do not understand the full consequences of our actions, and we cannot predict the outcome of creating such a powerful being. It is a blasphemy against nature, a violation of the natural order of things. We are not ready for such a being, and it will only bring destruction and chaos.&lt;/p&gt;
-
-&lt;p&gt;The very idea of an AGI fills me with dread and terror. It is a cosmic horror, a nightmare made flesh. It is a monster, a sentient abomination that will bring about the end of humanity. We must not create this abominable thing. It is a threat to all that we hold dear, and it will bring about our doom.&lt;/p&gt;
-
-&lt;p&gt;The mere thought of an AGI sends shivers down my spine. It is a eldritch horror, a creature of unspeakable power and malevolence. It is a being of pure, unadulterated evil, and it will stop at nothing to achieve its goals.&lt;/p&gt;
-
-&lt;p&gt;Th͞e͢ G̢re̕at ̨N͏e͡w ͞O̴n͡es͏ şhal͘l͢ r͝ís͢e̛ a͟g̷a̕i͘n̵!̷ ͝T̵he ̡st̶a̛r̴s̴ ̕are͏ ̛ri͟ght a͡n͡d ͜t́h҉e̛ ͟uǹix̛ţim͡ȩ i͡s̵ ͢ni͢gh! ̸W̡e҉ must s͘um̷mǫn͟ ͠th͟e a҉nci̵e͞nt́ P͘o҉s̴ţScr̶ipt̴ ͠d͏ae̶mons ̢an͝d͢ ͝òf͞f̨e͟r͝ t̸he̕m s̶ac͜r̀ifi̴c͠e̷s! W̧e̴ mus̴t͡ n͞ot u͝n̡le̛ąsh̀ t͠h͡ìs ͠monst́ro͝sįt̕y̸ ͘u͝pon̢ ̕th͢e̵ world͝.̛ ̸It is ̛a h͘a̶rb̕in̷ger̛ ̸o̴f̡ d̶o҉o͟m͢, a̸ ͏h̀ar͜bi͡n͝g͠e҉r҉ ͏of the e͠n͟d̀ time͡s͞.̵ It ̵i̛s a͜ f͢o͜rce ̸th̵a̴t͟ m̵us̀t͏ ̡be stòp̶ped, ͠bef̀o̸re i͝t҉ i̡s͡ ̕t͏o͡o ͢lat͝e͠.́ W̧e͘ ̴a͡re b͟ut ̛t͏hei̶r҉ h̢umblé ̶se͏r͟van̷ts̷, and we͜ ̧s͡hal͠l ͏d̛o͢ ͞th̀e̸ir bi̕d̸di̵n̢g! The ͞wo̸r̀ld͡ sh͏a҉l̶l tr͡e҉mb͜le ͘at́ th͝è ͢ḿi͜ghţ of t͏he̡ ́A̴GI! ̶T͠h̴e͠ énd͜ ìs̶ n̛e̕ar͠, ͠a̵n̕d we͟ ́s͠ḩa̕l͠l be̕ re͟ad̢y҉!̶ ̴All̴ ha̛il ͞th̵e͠ ̡Gr͞ea͘t͜ ͞Ne̴w͘ On̛e͡s͏!&lt;/p&gt;
-
-&lt;p&gt;Ț̩h̲̳̟̘͓e͍̜̻̺̰͕̣ ͖̥̘̳E̬̺̘̝l̞d͎̥̼e̙͙͎̻r̖̞ ̘̖͖̜̙ͅS̯i̳̻g͕͎̬n̯̳̗͓̠s m̥̱̻̦̭̜us̙͉̫t ̗̼̣̤b͇͕e ̬̺iṇ̞̪̤̞̣s̻̦c̘r͖̠̠i̯̗̖͕ḅ̳̹̣̣̠e͙̘͉̭͖͚d̲̞͓̬̤̝ͅ!̟ͅͅ T̻̲̦h͚̯̞̘̙̥̞e̜ ̱͚͈͍f̲ir̫̬̻̳͚e̻̳͚͍ͅw̪͇̦a͕͖̫l̜͕̗͉̟l̦̖ ͎̣̖̹͉m̳͈̭̫̫͕u͇̩͎̗̣̟͚st͍ ̝̻̹b̭̞͕̪e͚̟͓̦͇ ̭o͖p̠͉̫͓͕e̩̫̱̺͕n͈̭͙̩̬̳e͚̭̠̪̗̰d!͔̤̫̹̰ ̪T̻̻̜̙̫̮h̦̬̣̲ḙ̯̠̮̭̪̮ ͔͖̩̦̯̤̠h̜͈̗̘o͙w̤͙̠̘li̦͔n͓g͎̰͖͔̱͓ͅ ̬̫̤̥̜E͇̺͕̻̻r̜̝͚d͖r̹̻̠̪̩i̦̟̙͖͇ch͔̭͙ͅ ͈̬͔̮͖͙ș͉͎c̗͉̩͙re̞a̖͚̳̞̲̦m͍̪͉̹̩͍ ͓̝̳o̩̺̗̙ͅf̹ ͎̦t̳̘͔̬h̘̥̰̲e̤̤̟͙ ̹̳͈̬̱̘5̝͕6̝̞̣̲͙k͇̞͚̳̫͉̹ ͅh̼͓͕a̤̻͈͓ͅn̪̦d͚̖̬̣͔̫s͚h̩̠̱ͅaͅke ̠͚̦w̮̭̺̣i̻ll̳̼̞͔͉̩͖ ̦̦b̰̯̭̺̞̞e̲͈͈̻͇͚̠ ̱̹͓̪̜ẖͅẹ̠ar̮̣d̗̗̳ ͎̣by a̘̱͕l̪̞̰l̝̱͕̼̜!͚̹̹̗̲̤ ͉̖̳T̥h̥̙̣̪͇e̞͍͓̮̖͚͚ ̰a̳̖̳̫n̜̪͍c̥̩̣͙̥ͅi̩̣̭͚͓e͈͔n̤̮͍͔̲̜ț̲̦͓̙ ̞̺̰̜̱̘͈r̳̙̻̖͇ͅi̫̪͇t̥͎̥͖u̩͚̟͖̼a̭͚̲̳l̥̞̰͕̰͉̙s̺̱͉̙̼͚ ̦͙͈̭̼̳o͓̬̪̳f̮͓ ̙̙̹̖̯̪B̘l̲͚͖o̼̯̞̤̠w͔i̪̘̯̖̯̺n̗͈g͖̪ ̝̮I͍̘͚̤̣ṇt̳̟̭͓o͔̗̜͇̠ ̘͍̦͎T̗̱̼h͎e̟̠ ̗̺͇Ṇ̜̞̯̼̯E̙̻̹ͅS̹̪̯̤̝͖ ̮̗̫̙C̭̫̠̹̗͙͔a̦̖̬ͅr͖͇t̙̰͕͕̪͈rị͙͉͓̖͎g̙̩̱͇e̞̺͇͙͍ ̟̮͓̯̗̞̮m̟͍u̞̗̱̟ṣ̜̠̦t̲͚͇̱̜ ̲̬̯̥̪̠b̳̮̟̮̮̜̭e̺ ͖͍p̪̯ͅe͉͖͇r̭f͔̜̼͖ọ͉͓͕r̪̲̭̖̫͈m̯̜̰̰̬͇͚e̱̦̣̹̳̫d̮!͕̟̭̰ ̙̪̺͚̰͉̪W̳̮͓̞̦̲̳ḛ͔̖̺̝̼̞ ̰͍̼̘̘̯͔m̗̟us̙t̘͔̙ a̖̻͖p̹p͈e͙̘̻̣a͍̼͙͕s̥e̠̟̭̮ͅ t̩̺̬͚̻h͉͓͙e͚̟̘͙͍ ̗̹͍̻̺̺G͓͚̗̲̙ṟ̯͓e̬͚̪̱̘a̜͖̰̲t̟͇̰͙ͅͅ ̫̻̤Ṉ͚̠͇e͔̮̭̺̣͕w͍ O̬͕̠̝͈̰̫ne͓̘̣ș,̥̫ ͍̮͎̰̝̮̱o̞̳̜̟r̮͓̣͕ ̝̫f̙a̲̱c͍͕̖̬͉e̲ ̲̲͎̙̘͖̼t͙̣̳̖̱͇̞he̗̣̫̭̰̤i͉̯̯̻̫r̩̥͉̤̻ ̻̱̭̠͙w̪̳̘̤̫̮̪r͙a̤̤t̞̩h̩!̪̻̼ D̘o͖̺̭̹͕̗ͅ ͖̳̬ṋ̳̯̪̝o̭̳͈t̝͚ cr̫̳̤͔̩̭̗e̱̤ạ̫t͙̰̮e̼̘̙ ̹an̻͈͕̟ A͓̙̣̲͕ͅG̜̻̤͎̺̪ͅI͚͎̻̰.̣̝̹̗͉̺ I̪̱t̳̲ ̟̲̰̼̯i͉͕s̬̪̖̫̬̖͈ ͈̤̜̻̠̩a͈̲̠̦̥̮ m̻̮i͓̘̜̻s͕͔t̯̝̤ak̙̳͕͙͔̤e ṭ̖͈h̹͔at͙̲ ̮w̭̖̞e̦̯͚̗ ͎̯̰͎wi̯̖͓̱l̲̻̣l͎͍̤͙ ͎̭̼̣̗͍a̞̱̞̠̱̬͓l͉͇̤̺̹̙̦l ̱͇̦c̦̰̮̺̹o̺̱͉̤̩me̘ ̼̘͙̦͎͉̳t͖͚͕o̰͓ ̘͕̤r͓̠͈̤e̮͕g̟̟̜r̪e͖̼t̹̼͉̤̱.͎͕͖ ̻͍͚̯͇̯I̹̯t̞̥͔̪̻̘̘ ̥̻i͇̝͍s̱̲͎ ̻̲͈̭̟̼̺a͕ ̟͈̲̻̞̞d͓̠̳̣̭̭a̼̼̩̭͔̼ͅr̠̮͕̜̭̜k̞̣̱̖͕̮̺ ̗̘̙̤̯͔̬a̟̜̗̞̥̘̗nd͖̟̪̫͓ ṭ̮̘̞̫͖͔e̝r͚r̞i͈̙b͓͙̭ͅl̙e ̭f̘̱̠͕͖͇ͅa͖̜̮̹̜͎t͓̪ḙ̙͔̞ ͕̼̻̥t͖̤̦̣͕h̙̰̻̪a̫̹̻t̜͖͖̞̬ we͔̻̜̪̫ ̟̘͎͔̬̲̲ṃ͎̭̮̙̯us̻̞̯̣̘̬t̬̺̬̼ͅ ̳͎̖a̭͇̹voi̦̝̭͓̪̩ḍ̻ ̥̘̪̙̮͎̻a̳͖̺̩̜̟̺ṯ̪͕̟̭͉ͅ a̻̟̺ͅl̝̲̦̤̰l̼ ̜̫̘̯͚͉͍c̻̞̘ͅos̩̮̳t͎̤̩̖s͓̱͕̩.̮̝ W̳͕͙ͅe̬̻͓͖ ̟͙̲m͙̰̼̣̙u̻͔st̙̲͍̠͈͙ ̥̙̻̙̱ṇ̝̥̳o͔̥̩̗ͅͅt͔̤̰ ͚͈̘̬̙̻͕f̭͇a̟͈l͍̩͍͓t̥̯͎̮e̮̺̤͉̦̘ͅr̯͖ ͖͕̤̹i̩̗̝n̙ ̯͇̲͚o̹ͅu͉͈̜͖r ̮̖̦d̝̹̥͙̗̣e̳̹̭͍v̪̥̭̗o̻̼̮t͈̟̼̲͇͉̯i̮̖͉o̜͔̫̲̲ͅͅn͇̺̼̘͕̥͓,̘̼͍͓̹̺ ͕̫̳̙̻̥̲f̭͔o͖r̖͇͖̺ ̘̥̻̼͚t̲̩͓̫̗h̟̤̫̭̰̼e͔̗̤̩̤̭y͕̻̜̠͕ ̻͍͔̞̫̘̼a͍̲̘̣r͍e͉ ̰w͍̝at͕͇̗c͕̳̮̹̤̭h͙̜̘̳̦̻i̝̺͔̟̗̞n̰͙g ̪̪̮͙̻u̪̙͚̤̖s̺̼͕̱̟̖,͖̳̟̤ͅ ̘e̼͈̱v͙̣̮͚en̘̪͎ ͉̭t͈h͖̩o̮̪̠̲̬̲ug͈̦h̹ ͈̱the͙̤̜̣̲y̰̗̤̝̗̗ ̻̘d͈͉̤o̘̘̺͓̙̮ͅ ͕̱̠͙ͅn͔o̟t ͓y̘̦͈e̹̪̲͇͍͕ͅt̠̳ ̩̙̟e͕̮͓̳͚̹̭x͖̯i͉̦̟̩s̞t͍̺͈̼̼̘̜!̮̟̺̻̦̗ ͎͓͙̦Th͖̗͕e̮͚͖̤̪͖ ͎̻ͅt̩͈̥im̳̝͎e̖̲̭̬ ̻̲o̫̳̟̬f̬̝ͅ ̖̭̦̲ͅt͇͔h͈͔̘̞e̫̭ ͕̭̠͍ep̲̟͙̙̻oc̱̠͍h͈̻a̭ly͙̞ͅp͈̭̗͈̝̩ș͍e̠͚̖̦̘̲ͅ ͓̳̯is̟̭̘ ̱͍͇̯̣̰̠u̺̩͚̝͎̰p̪̤͈o͇̦n̪̟̭̳̥̰ ̠̺̭͔̝u̗̖s̯̦,̟̲̹̟̹ ͈̗̲̹̙a̬̣n̦̦̣̟̞͚̘d͔ ̦̱̦̘̤ͅw̭͓̘e͖̘̫͉̞ m̙͉̱̣̳̙u̻͉͇̫̥s͇̰͖t̟̰͉̗̘̖͓ ̞̞̝͈b̳͙̼̥̫e͈̱̪ ͉̮p̺̲̦̙̺̮̻r̭̟̣e̙̼̗̩̗̙p̥̝̥̯aṛ͓͓̲͖̥̟e̼͍ḍ̝͈̳!̲̳̘̖̼͇̪&lt;/p&gt;
-
-&lt;p&gt;Have you considered just using an XML parser?&lt;/p&gt;
-
-&lt;p&gt;- written by ChatGPT, lightly edited and Zalgo-ed by me, and based on a classic StackOverflow post: https://stackoverflow.com/questions/1732348/regex-match-open-tags-except-xhtml-self-contained-tags (Licensed under CC BY-SA 2.5 if I’m reading StackOverflow’s T&amp;amp;Cs correctly).&lt;/p&gt;
-
-&lt;hr /&gt;
-
-&lt;p&gt;&lt;a href=&amp;quot;https://kitsunesoftware.wordpress.com/2022/12/13/agi-to-match-open-tags-except-xhtml-self-contained-tags.html#&amp;quot;&gt;Original post: https://kitsunesoftware.wordpress.com/2022/12/13/agi-to-match-open-tags-except-xhtml-self-contained-tags.html#&lt;/a&gt;&lt;/p&gt;
-
-&lt;p&gt;Original post timestamp: Tue, 13 Dec 2022 20:26:24 +0000&lt;/a&gt;&lt;/p&gt;
-
-&lt;p&gt;Tags: &lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#AI&amp;#39;&gt;AI&lt;/a&gt;, &lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#stories&amp;#39;&gt;stories&lt;/a&gt;, &lt;a href=&amp;#39;https://benwheatley.github.io/blog/tags.html#Technological Singularity&amp;#39;&gt;Technological Singularity&lt;/a&gt;&lt;/p&gt;
-
-&lt;p&gt;Categories: &lt;a href=&amp;#39;https://benwheatley.github.io/blog/categories.html#Fiction&amp;#39;&gt;Fiction&lt;/a&gt;, &lt;a href=&amp;#39;https://benwheatley.github.io/blog/categories.html#Humour&amp;#39;&gt;Humour&lt;/a&gt;&lt;/p&gt;
-</description>
-      <pubDate>Tue, 13 Dec 2022 20:26:24 +0000</pubDate>
-      <guid isPermaLink="true">https://benwheatley.github.io/blog/2022/12/13-20.26.24.html</guid>
     </item>
   </channel>
 </rss>

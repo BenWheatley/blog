@@ -43,6 +43,7 @@
 * [The end of human labour is inevitable, here's why (2017/11/17)](2017/11/17-11.36.34.html)
 * [Why do people look by touching? (2017/07/27)](2017/07/27-16.12.35.html)
 * [Automated detection of propaganda and cultural bias (2017/06/23)](2017/06/23-16.21.26.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [Memetic monocultures (2019/12/30)](2019/12/30-18.46.50.html)
 * [Arguments, hill climbing, the wisdom of the crowds (2021/12/27)](2021/12/27-11.48.06.html)
 * [Sufficient technology (2020/03/06)](2020/03/06-09.03.06.html)
@@ -86,6 +87,7 @@
 * [There Are Such Things As Bad Questions (2024/11/18)](2024/11/18-13.16.17.html)
 * [People are wrong on the internet, AI edition (2024/08/10)](2024/08/10-13.36.05.html)
 * [One AI to Rule Them All / One AI to Bind Them / One AI to Bring Them All / And in the Algorithm Bind Them (2024/12/16)](2024/12/16-17.47.07.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [A.I. safety with Democracy? (2018/08/11)](2018/08/11-18.39.44.html)
 
 ### Asperger’s
@@ -198,6 +200,7 @@
 
 * [It was the best of code, it was the worst of code (2025/02/26)](2025/02/26-14.04.07.html)
 * [Testing (2025/06/19)](2025/06/19-15.56.44.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [Utility function of meetings (2018/01/29)](2018/01/29-13.27.12.html)
 
 ### Bussard
@@ -242,6 +245,7 @@
 * [Just because you can, doesn't mean you should (2017/05/19)](2017/05/19-23.09.23.html)
 * [Being embarrassed by your old work is a sign you've learned things (2017/09/15)](2017/09/15-22.58.06.html)
 * [Automated detection of propaganda and cultural bias (2017/06/23)](2017/06/23-16.21.26.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [Berlin public transport map (2019/06/01)](2019/06/01-21.44.42.html)
 * [Speed of machine intelligence (2018/03/16)](2018/03/16-10.44.18.html)
 * [Finding the smallest value in a Swift array of Integers (2018/10/26)](2018/10/26-21.05.33.html)
@@ -579,6 +583,7 @@
 
 * ["It isn't magic" (2025/06/22)](2025/06/22-13.21.36.html)
 * [Testing (2025/06/19)](2025/06/19-15.56.44.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [History, according to the British (2019/07/12)](2019/07/12-10.51.01.html)
 * [Medical-Computer analogies (2019/08/26)](2019/08/26-18.21.39.html)
 
@@ -720,6 +725,7 @@
 * [There Are Such Things As Bad Questions (2024/11/18)](2024/11/18-13.16.17.html)
 * [Food-based coding metaphors (2024/07/13)](2024/07/13-17.10.31.html)
 * [One AI to Rule Them All / One AI to Bind Them / One AI to Bring Them All / And in the Algorithm Bind Them (2024/12/16)](2024/12/16-17.47.07.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [Mistakes (2020/05/31)](2020/05/31-20.56.15.html)
 
 ### outside context problem
@@ -811,6 +817,7 @@
 * [Just because you can, doesn't mean you should (2017/05/19)](2017/05/19-23.09.23.html)
 * [Being embarrassed by your old work is a sign you've learned things (2017/09/15)](2017/09/15-22.58.06.html)
 * [Automated detection of propaganda and cultural bias (2017/06/23)](2017/06/23-16.21.26.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [Berlin public transport map (2019/06/01)](2019/06/01-21.44.42.html)
 * [Speed of machine intelligence (2018/03/16)](2018/03/16-10.44.18.html)
 * [Finding the smallest value in a Swift array of Integers (2018/10/26)](2018/10/26-21.05.33.html)
@@ -960,6 +967,7 @@
 * [It was the best of code, it was the worst of code (2025/02/26)](2025/02/26-14.04.07.html)
 * [The More they Overthink the Plumbing… (2024/04/07)](2024/04/07-21.31.19.html)
 * [Food-based coding metaphors (2024/07/13)](2024/07/13-17.10.31.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [Medical-Computer analogies (2019/08/26)](2019/08/26-18.21.39.html)
 
 ### space
@@ -1034,6 +1042,7 @@
 * [People are wrong on the internet, AI edition (2024/08/10)](2024/08/10-13.36.05.html)
 * [The conservative-radical split over AI (2023/11/19)](2023/11/19-19.53.55.html)
 * [Would this be a solution to the problem of literal-Genie omniscient AIs? (2017/08/09)](2017/08/09-19.21.27.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [Sufficient technology (2020/03/06)](2020/03/06-09.03.06.html)
 * [Morality, thy discount is hyperbolic (2020/01/08)](2020/01/08-21.46.38.html)
 * [Pocket brains (2018/10/01)](2018/10/01-19.55.14.html)
@@ -1046,6 +1055,7 @@
 * [The More they Overthink the Plumbing… (2024/04/07)](2024/04/07-21.31.19.html)
 * [Executable images (2017/04/10)](2017/04/10-22.55.43.html)
 * [The end of human labour is inevitable, here's why (2017/11/17)](2017/11/17-11.36.34.html)
+* [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
 * [Berlin public transport map (2019/06/01)](2019/06/01-21.44.42.html)
 * [Memetic monocultures (2019/12/30)](2019/12/30-18.46.50.html)
 * [Speed of machine intelligence (2018/03/16)](2018/03/16-10.44.18.html)
