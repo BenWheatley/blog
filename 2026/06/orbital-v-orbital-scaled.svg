@@ -1,0 +1,34 @@
+<svg width="100%" viewBox="0 0 4000 4100" role="img" style="" xmlns="http://www.w3.org/2000/svg">
+
+    <text x="680" y="940" fill="var(--color-text-tertiary)" style="color:rgb(0, 0, 0);opacity:1;font-size:160px;font-weight:400;text-anchor:left;dominant-baseline:hanging">
+    <tspan x="820" dy="100">Orbital ring (hypothetical), to scale.</tspan>
+    <tspan x="820" dy="150">Also, Earth.</tspan>
+    </text>
+
+
+  <path id="orbitalring"
+        d="M 12.76 0
+           A 12.76 12.7 0 1 1 12.7 0"
+        fill="none"
+        stroke="black"
+        stroke-width="3"
+        vector-effect="non-scaling-stroke"
+        transform="translate(800 900)"/>
+        
+  <path id="banksorbital"
+        d="M 0 -1850
+         A 1850 1850 0 1 1 -0.01 -1850"
+        fill="none"
+        stroke="black"
+        stroke-width="3"
+        vector-effect="non-scaling-stroke"
+        transform="translate(2000 2000)" />
+
+  <!-- curved text -->
+  <text font-size="200" fill="black" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:hanging">
+    <textPath href="#banksorbital" startOffset="80%">
+      Banks Orbital (fictional).
+    </textPath>
+  </text>
+
+</svg>

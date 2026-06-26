@@ -1,0 +1,135 @@
+<svg width="100%" viewBox="1400 1400 600 500" role="img" style="" xmlns="http://www.w3.org/2000/svg">
+
+ <circle cx="6356" cy="6356" r="6356" style="stroke:none;fill:green;" />
+ 
+ <circle cx="6356" cy="6356" r="6456" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:6px, 4px;" />
+ 
+ <!--forbidden zone-->
+ 
+ <circle cx="6356" cy="6356" r="6855" style="stroke:red;fill:none;stroke-width:101px;"/>
+ 
+ <!--shell 1, 450km-->
+ <circle cx="6356" cy="6356" r="6806" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 2, 450km-->
+ <circle cx="6356" cy="6356" r="6808" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 3, 450km-->
+ <circle cx="6356" cy="6356" r="6810" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 4, 450km-->
+ <circle cx="6356" cy="6356" r="6812" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 5, 450km-->
+ <circle cx="6356" cy="6356" r="6814" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 6, 450km-->
+ <circle cx="6356" cy="6356" r="6816" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 7, 450km-->
+ <circle cx="6356" cy="6356" r="6818" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 8, 450km-->
+ <circle cx="6356" cy="6356" r="6820" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 9, 450km-->
+ <circle cx="6356" cy="6356" r="6822" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 10, 470km-->
+ <circle cx="6356" cy="6356" r="6824" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 11, 450km-->
+ <circle cx="6356" cy="6356" r="6826" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 12, 450km-->
+ <circle cx="6356" cy="6356" r="6828" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 13, 450km-->
+ <circle cx="6356" cy="6356" r="6830" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 14, 450km-->
+ <circle cx="6356" cy="6356" r="6832" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 15, 450km-->
+ <circle cx="6356" cy="6356" r="6834" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 16, 450km-->
+ <circle cx="6356" cy="6356" r="6836" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 17, 450km-->
+ <circle cx="6356" cy="6356" r="6838" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 18, 450km-->
+ <circle cx="6356" cy="6356" r="6840" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 19, 450km-->
+ <circle cx="6356" cy="6356" r="6842" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 20, 470km-->
+ <circle cx="6356" cy="6356" r="6844" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ 
+ <!--shell 21, 450km-->
+ <circle cx="6356" cy="6356" r="6846" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 22, 450km-->
+ <circle cx="6356" cy="6356" r="6848" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 23, 450km-->
+ <circle cx="6356" cy="6356" r="6850" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 24, 450km-->
+ <circle cx="6356" cy="6356" r="6852" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 25, 450km-->
+ <circle cx="6356" cy="6356" r="6854" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 26, 450km-->
+ <circle cx="6356" cy="6356" r="6856" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 27, 450km-->
+ <circle cx="6356" cy="6356" r="6858" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 28, 450km-->
+ <circle cx="6356" cy="6356" r="6860" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 29, 450km-->
+ <circle cx="6356" cy="6356" r="6862" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 30, 470km-->
+ <circle cx="6356" cy="6356" r="6864" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 31, 450km-->
+ <circle cx="6356" cy="6356" r="6866" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 32, 450km-->
+ <circle cx="6356" cy="6356" r="6868" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 33, 450km-->
+ <circle cx="6356" cy="6356" r="6870" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 34, 450km-->
+ <circle cx="6356" cy="6356" r="6872" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 35, 450km-->
+ <circle cx="6356" cy="6356" r="6874" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 36, 450km-->
+ <circle cx="6356" cy="6356" r="6876" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 37, 450km-->
+ <circle cx="6356" cy="6356" r="6878" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 38, 450km-->
+ <circle cx="6356" cy="6356" r="6880" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 39, 450km-->
+ <circle cx="6356" cy="6356" r="6882" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 40, 470km-->
+ <circle cx="6356" cy="6356" r="6884" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ 
+ <!--shell 41, 450km-->
+ <circle cx="6356" cy="6356" r="6886" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 42, 450km-->
+ <circle cx="6356" cy="6356" r="6888" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 43, 450km-->
+ <circle cx="6356" cy="6356" r="6890" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 44, 450km-->
+ <circle cx="6356" cy="6356" r="6892" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 45, 450km-->
+ <circle cx="6356" cy="6356" r="6894" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 46, 450km-->
+ <circle cx="6356" cy="6356" r="6896" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 47, 450km-->
+ <circle cx="6356" cy="6356" r="6898" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 48, 450km-->
+ <circle cx="6356" cy="6356" r="6900" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 49, 450km-->
+ <circle cx="6356" cy="6356" r="6902" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+ <!--shell 50, 548km-->
+ <circle cx="6356" cy="6356" r="6904" style="stroke:black;fill:none;stroke-width:0.1px;"/>
+
+
+ <rect width="25" height="25" x="1700" y="1550" rx="5" ry="5" fill="green" />
+ <text x="1730" y="1562.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Earth</text>
+ 
+ <rect width="25" height="25" x="1700" y="1580" rx="5" ry="5" fill="red" />
+ <text x="1730" y="1592.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Within 1 km of at least one satellite</text>
+ 
+ <line x1="1700" y1="1640" x2="1725" y2="1610" style="stroke:black;fill:none;stroke-width:0.1px;" />
+ <text x="1730" y="1622.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Orbital shell centrelines</text>
+ 
+ <line x1="1700" y1="1670" x2="1725" y2="1640" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:6px, 4px;" />
+ <text x="1730" y="1652.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Kármán line</text>
+ 
+ <text x="1420" y="1700" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">
+ 	<tspan>Union of exclusion zones for 1e6 satellites that each have 1km exclusion zones,</tspan>
+ 	<tspan x="1420" dy="20">evenly spaced over 50 orbital shells from 450-548 km, sun-synchronous orbits.</tspan>
+ 	
+ 	<tspan x="1420" dy="40">The ISS orbit decays by roughly the shell separation (2km) each month,</tspan>
+ 	<tspan x="1420" dy="20">and the 1σ daily in-track error is larger than the per-satellite exclusion zone.</tspan>
+ </text>
+ 
+</svg>
