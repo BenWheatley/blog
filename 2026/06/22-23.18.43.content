@@ -1,15 +1,11 @@
 <!--TODO: add custom markup to SSG parser:
 
-<auto flags="p" /> -> flags a parsed in same way as command line e.g. "-aAnfd" would be "a and A and n and f and d". Initially only supports "p" flag, "p" flag takes any block of text which looks like a paragraph when opened in a plain text editor like BBEdit and adds <p></p> around it. Consider semantic HTML rules when coding this to ensure no interference with other block tags.
-
 <citation name=".*"></citation> and <references /> -> work together; <references /> is a section for references, with <h2>References</h2> then list of all unique <citation></citation> elements. The citation elements become
 	<ol><li><a href="#[first backlink]">[a]</a><a href="#second backlink">[a]</a><cite>…</cite></li>
 etc.; the index number of the li is used as <a href="#name">[number]</a> in the body; the references list has back-references to the body and there may be multiple uses of any given citation; the contents of the <cite></cite> is the contents of a non-empty <citation></citation>; it should throw an error and stop when a given name has two different <citation> tags with different non-empty bodies AND ALSO when a name only has <citation> tags with empty bodies, i.e.:
 <citation name="foo">bar</citation><citation name="foo" /> - good
 <citation name="foo" /><citation name="foo">bar</citation> - also good, ordering irrelevant
 <citation name="foo"></citation> - bad, there's only one foo and it is empty<citation name="foo">bar</citation><citation name="foo">waz</citation> - bad, redefines contents of foo
-
-<toc /> -> creates nested toc from h* tags, links to h's, adds named anchors to h's
 -->
 
 <auto flags="p" />
