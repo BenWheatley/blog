@@ -76,7 +76,7 @@ let S=null;
 function getParams(){
   return {
     n:  parseFloat(document.getElementById('nSlider').value)*1e3,
-    tm: parseFloat(document.getElementById('tmSlider').value)*1e-3,
+    tm: parseFloat(document.getElementById('tmSlider').value)*1e-6,
     p:  parseFloat(document.getElementById('pSlider').value)*1e3,
     m:  parseFloat(document.getElementById('mSlider').value),
   };
@@ -213,10 +213,13 @@ function step(dt){
   S.simTime+=dt;
 
   const r_c=Math.sqrt(S.chase.x**2+S.chase.y**2);
-  if(!S.reached500 && r_c>=R_PAIR){
-    S.reached500=true;
-    pauseSim('chaser reached 500 km — paused');
-    return;
+  if(!S.reached500 && S.simTime >= S.t_burn){
+    const rdot=(S.chase.x*S.chase.vx+S.chase.y*S.chase.vy)/r_c;
+    if(r_c >= R_PAIR - 500 && rdot <= 0){
+      S.reached500=true;
+      pauseSim('chaser reached 500 km — paused');
+      return;
+    }
   }
   const sz=S.s;
   for(const sat of [S.sat1,S.sat2]){
@@ -276,7 +279,7 @@ function render(){
   ctx.fillText(`n = ${(S.n/1000).toFixed(1)} km  s = ${S.s.toFixed(1)} m`, 8, 44);
   const br=Math.max(0,S.t_burn-S.simTime);
   if(br>0){ ctx.fillStyle='#4af'; ctx.fillText(`burn: ${fmt(br)} left`,8,58); }
-  else { ctx.fillStyle='#383'; ctx.fillText('coasting',8,58); }
+  else { ctx.fillStyle='#383'; ctx.fillText('burn complete — coasting to apogee',8,58); }
   ctx.fillStyle='#aaa';
   ctx.fillText('dark=pair  bright=chaser (cyan=thrusting)',W-310,16);
 }
