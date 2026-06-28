@@ -32,6 +32,139 @@ _AUTO_TAG_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Matches a self-closing <toc /> tag (with optional whitespace).
+_TOC_TAG_RE = re.compile(r'<toc\s*/>', re.IGNORECASE)
+
+# Matches an h1–h6 opening tag, capturing level and any existing attributes.
+_HEADING_RE = re.compile(
+    r'(<h([1-6])([^>]*)>)(.*?)(</h[1-6]>)',
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _slugify(text):
+    """Convert heading text to a URL-safe anchor id, Wikipedia-style.
+
+    Strips inner HTML tags, collapses whitespace to underscores, and removes
+    any character that is not alphanumeric, a hyphen, or an underscore.
+    Duplicate anchors within a document are disambiguated with _2, _3, …
+    (disambiguation is handled by the caller via the *seen* dict).
+    """
+    # Remove any inner HTML tags (e.g. <em>, <code>)
+    text = re.sub(r'<[^>]+>', '', text)
+    text = text.strip()
+    # Replace runs of whitespace with underscores
+    text = re.sub(r'\s+', '_', text)
+    # Keep only word chars and hyphens (mirrors MediaWiki's algorithm)
+    text = re.sub(r'[^\w\-]', '', text)
+    return text
+
+
+def _build_toc(headings):
+    """Build a nested <ol> TOC from a list of (level, anchor, text) tuples.
+
+    The outermost element is a <nav id="toc"> containing a nested <ol>.
+    Nesting follows the actual heading levels, skipping gracefully if levels
+    jump (e.g. h1 → h3).
+    """
+    if not headings:
+        return ''
+
+    lines = ['<nav id="toc">', '<ol>']
+    prev_level = headings[0][0]
+
+    for level, anchor, text in headings:
+        # Strip inner tags for the TOC label (keep text readable)
+        label = re.sub(r'<[^>]+>', '', text).strip()
+
+        if level > prev_level:
+            # Open nested list(s) for each step down
+            for _ in range(level - prev_level):
+                lines.append('<ol>')
+        elif level < prev_level:
+            # Close list(s) and their parent <li> for each step up
+            for _ in range(prev_level - level):
+                lines.append('</li>')
+                lines.append('</ol>')
+
+        lines.append(f'<li><a href="#{anchor}">{label}</a>')
+        prev_level = level
+
+    # Close all open <li> and <ol> tags back to the root
+    for _ in range(prev_level - headings[0][0]):
+        lines.append('</li>')
+        lines.append('</ol>')
+
+    lines.append('</li>')   # close final item
+    lines.append('</ol>')
+    lines.append('</nav>')
+    return '\n'.join(lines)
+
+
+def process_toc(content):
+    """Replace <toc /> with a generated table of contents and add anchors to headings.
+
+    Steps:
+      1. Scan content for h1–h6 tags to collect (level, text) pairs.
+      2. Assign each heading a unique anchor id (Wikipedia-style slug,
+         disambiguated with _2, _3, … suffixes for duplicates).
+      3. Rewrite each heading tag to include id="<anchor>".
+      4. Build the nested TOC HTML.
+      5. Replace the <toc /> placeholder with the built TOC.
+    """
+    if not _TOC_TAG_RE.search(content):
+        return content  # nothing to do
+
+    # --- Pass 1: collect headings and assign anchors ---
+    seen = {}      # slug -> count of times seen so far
+    headings = []  # (level, anchor, inner_html)
+
+    def _record_heading(m):
+        level = int(m.group(2))
+        inner = m.group(4)
+        base_slug = _slugify(inner)
+        if not base_slug:
+            base_slug = f'section'
+        count = seen.get(base_slug, 0) + 1
+        seen[base_slug] = count
+        anchor = base_slug if count == 1 else f'{base_slug}_{count}'
+        headings.append((level, anchor, inner))
+        return m.group(0)  # unchanged for now; rewrite in pass 2
+
+    _HEADING_RE.sub(_record_heading, content)
+
+    # --- Pass 2: rewrite headings to inject id= attribute ---
+    seen2 = {}
+
+    def _inject_anchor(m):
+        open_tag  = m.group(1)   # e.g. <h2 class="foo">
+        level_str = m.group(2)   # e.g. 2
+        attrs     = m.group(3)   # existing attributes (may be empty)
+        inner     = m.group(4)
+        close_tag = m.group(5)
+
+        base_slug = _slugify(inner)
+        if not base_slug:
+            base_slug = 'section'
+        count = seen2.get(base_slug, 0) + 1
+        seen2[base_slug] = count
+        anchor = base_slug if count == 1 else f'{base_slug}_{count}'
+
+        # If the tag already carries an id, leave it alone.
+        if re.search(r'\bid\s*=', attrs, re.IGNORECASE):
+            return m.group(0)
+
+        new_open = f'<h{level_str}{attrs} id="{anchor}">'
+        return f'{new_open}{inner}{close_tag}'
+
+    content = _HEADING_RE.sub(_inject_anchor, content)
+
+    # --- Build and insert the TOC ---
+    toc_html = _build_toc(headings)
+    content = _TOC_TAG_RE.sub(toc_html, content, count=1)
+
+    return content
+
 
 def _apply_flag_p(text):
     """Wrap plain-text paragraph blocks in <p>…</p>.
@@ -81,6 +214,8 @@ def process_auto_markup(content):
     attribute.  Currently defined flags:
 
         p – wrap paragraph-looking text blocks in <p>…</p>
+
+    See also: process_toc(), which handles the separate <toc /> tag.
     """
     flags_found = set()
 
@@ -122,7 +257,7 @@ def main(template_path, output_dir, no_warn=False, verbose=False, force_update=F
                 with open(content_file_path, 'r') as content_file:
                     raw_content = content_file.read()
 
-                processed_content = process_auto_markup(raw_content)
+                processed_content = process_toc(process_auto_markup(raw_content))
 
                 # Inject into template
                 result = template_content.replace(
