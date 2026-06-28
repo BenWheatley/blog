@@ -1,36 +1,71 @@
+<!--TODO: add custom markup to SSG parser:
+
+<auto flags="p" /> -> flags a parsed in same way as command line e.g. "-aAnfd" would be "a and A and n and f and d". Initially only supports "p" flag, "p" flag takes any block of text which looks like a paragraph when opened in a plain text editor like BBEdit and adds <p></p> around it. Consider semantic HTML rules when coding this to ensure no interference with other block tags.
+
+<citation name=".*"></citation> and <references /> -> work together; <references /> is a section for references, with <h2>References</h2> then list of all unique <citation></citation> elements. The citation elements become
+	<ol><li><a href="#[first backlink]">[a]</a><a href="#second backlink">[a]</a><cite>…</cite></li>
+etc.; the index number of the li is used as <a href="#name">[number]</a> in the body; the references list has back-references to the body and there may be multiple uses of any given citation; the contents of the <cite></cite> is the contents of a non-empty <citation></citation>; it should throw an error and stop when a given name has two different <citation> tags with different non-empty bodies AND ALSO when a name only has <citation> tags with empty bodies, i.e.:
+<citation name="foo">bar</citation><citation name="foo" /> - good
+<citation name="foo" /><citation name="foo">bar</citation> - also good, ordering irrelevant
+<citation name="foo"></citation> - bad, there's only one foo and it is empty<citation name="foo">bar</citation><citation name="foo">waz</citation> - bad, redefines contents of foo
+
+<toc /> -> creates nested toc from h* tags, links to h's, adds named anchors to h's
+-->
+
+<auto flags="p" />
 <h2>What you can do instead of those data centers in space, and why.</h2>
 
 Everyone and their dog has opinions about data centers in space.
 
 I'm a dog (on the internet), and here's some points of interest.
 
-<h3>Cooling</h3>
+<toc />
+
+<h2>Caveats</h2>
+
+As detailed designs do not exist, for the sake of discussion I will be going with other analysis' best guesses, the most optimistic of which seems to be 120 kW power and 1200 kg mass. This is already an optimistic power to mass ratio:
+
+<figure>
+<table>
+  <thead> <tr> <th>Spacecraft name</th> <th>Power</th> <th>Mass</th> <th>Power / mass ratio</th> </tr> </thead>
+  <tbody>
+    <tr> <td>Starlink v1</td> <td>7 kW</td> <td>260 kg</td> <td>27 W/kg</td> </tr>
+    <tr> <td>Starlink v2 mini</td> <td>28 kW</td> <td>575 kg</td> <td>49 W/kg</td> </tr>
+    <tr> <td>Orbital DC</td> <td>120 kW</td> <td>1200 kg</td> <td>100 W/kg</td> </tr>
+  </tbody>
+</table>
+<figcaption>
+	<citation name="alphabet-study" />
+</figcaption>
+</figure>
+
+The only critique I give here which is meaningfully impacted by simply scaling these up and down together is the lovely visuals that come with putting them all in the same orbit in order that you can care less about collisions.
+
+<h2>Cooling</h2>
 
 Cooling is neither easy nor impossible: Space forces you to use radiative emission rather than convective or conductive; the size of the radiator needed is smaller than the size of the PV array you need; at the temperatures these things run at, the same size radiator works better on the ground so you're not actually saving on cooling by going to space, though you will at least definitely not be using the water that upsets people for normal ground-based data centers.
 
 TODO: show working
 
-<h3>Will it even save water?</h3>
+Unfortunately, that's not the only problem. The most efficient satellite radiator I've found has a mass efficiency of 
 
-There's a lot of people out there with axes to grind about AI who use bad maths to overestimate how much water each chat with an LLM actually uses. The real number is probably around (TODO: find value, citation). Putting the same compute in space would mean (TODO: maths for water cost under same assumptions of compute intensity per token, given water needed to go to space and 5 year lifespan).
+<h2>Will it even save water?</h2>
 
-<h3>PV in spaaaaaaaace</h3>
+There's a lot of people out there with axes to grind about AI who use bad maths to overestimate how much water each chat with an LLM actually uses. However, it doesn't matter: Putting the same compute module with the same PV on the ground necessarily means the water use during operation is the same, while eliminating the water cost of making and launching a rocket (yes, launching: <a href="https://www.nasa.gov/humans-in-space/water-deluge-test-a-success-at-launch-pad-39b/">deluge systems use a lot of water very quickly</a>).
+
+<h2>PV in spaaaaaaaace</h2>
 
 Yes, space can avoid clouds (trivially) and night (less trivially, as the option is sun-synchronous orbit or an unaffordable higher orbit), but this is a factor of about 6x and the lifetime of satellites is about 6x shorter than the lifetime of panels on the ground, so it doesn't help if you're limited by the capacity of your PV factories.
 
-However, even "only as bad as being on the ground" only works for a small number of them, e.g tens of thousands, and it breaks completely with the million SpaceX is talking about.
-
-You'll have to read on to find out why, but TLDR if you had a million of these in orbit, you'd have a choice between (1) making the panels 100x bigger and spending 99% of the energy budget on orbital manoeuvres to avoid the other 999,999 of them, or (2) making a contiguous ring completely blocking circular orbits for everyone else at that altitude.
-
-<h3>Ground side</h3>
+<h2>Ground side</h2>
 
 Even if Starship works perfectly, even if the working version of Starship has the currently targeted payload in fully reusable mode, even if SpaceX uses all of their five current and in-progress Starship launch facilities with no downtime, even if the launch cadence per facility is one Starship launch a day, even if SpaceX hits their extremely optimistic goal of 1 ton per 100 kW or 1.2 tones for their currently discussed 120 kW data centre satellites, even if none of the other things on this post matter, it is *still* not possible for SpaceX to actually have a million 120 kW-class satellites in orbit simultaneously because these satellites are expected to last no more than 5 years before burning up.
 
-<h3>Manufacturing</h3>
+<h2>Manufacturing</h2>
 
 Actually manufacturing this much stuff isn't implausible, but so far as I can see (modulo "was my source hallucinated and how would I tell?") is still gigawatts worth of power being spent just making these things that burn up every few years.
 
-<h3>Pollution</h3>
+<h2>Pollution</h2>
 
 Light: light from Starlink is already messing with ground astronomy, this is at least 100x the number of objects, and they will be brighter simply because they are bigger. All discussion puts the current plan into a sun-synchronous orbit, which makes this worse, as that means they're all chasing local twilight which is the specific point in any possible orbit where a satellite is going to be most visible (because that's when a satellite is still in sunlight and not hidden from the sun by the earth, and yet also the bit of sky it's in is dark and not blue because the sun has set for the people on the ground).
 
@@ -40,13 +75,13 @@ Ozone damaging stuff: present, but probably not enough to be a big deal. With em
 
 All that metal burning up: unclear effect on ozone, but there's a good chance this would cool things down and seed clouds. Low chance of injuries on the ground as very unlikely to hit ground intact.
 
-<h3>Cost</h3>
+<h2>Cost</h2>
 
 No it does not make sense. Not yet, at least.
 
 Although they've not finished developing the rocket yet, SpaceX talks of a launch price of $100M/250 metric tons ($400/kg) to LEO for Starship in expendable mode, and Musk has floated a limit of $2M/100 ton launch ($20/kg) in reusable mode.
 
-Other companies, albeit I mean Alphabet and Alphabet owns more of SpaceX than all the public combined got in the IPO, have estimated this makes sense at around $200/kg.<cite>
+Other companies, albeit I mean Alphabet and Alphabet owns more of SpaceX than all the public combined got in the IPO, have estimated this makes sense at around $200/kg.<citation name="alphabet-study">
   Blaise Agüera y Arcas, Travis Beals, Maria Biggs, Jessica V. Bloom, Thomas Fischbacher, Konstantin Gromov, Urs Köster, Rishiraj Pravahan, James Manyika (2025). 
   <a href="https://arxiv.org/abs/2511.19468">
     Towards a future space-based, highly scalable AI infrastructure system design
@@ -55,9 +90,9 @@ Other companies, albeit I mean Alphabet and Alphabet owns more of SpaceX than al
 
 While Musk's limit price for Starship is less than the Alphabet "does it make sense" price estimate, that Alphabet estimate comes with the following: "a learning curve analysis suggests launch to low-Earth orbit (LEO) may reach ≲$200/kg by the mid-2030s", i.e. they don't expect SpaceX to hit even their number for a decade, let alone Musk's number.
 
-This doesn't prevent SpaceX from spending money on launching such things before that point, and there may even be weird niche uses where this makes more sense than anything else, but SpaceX are not close to getting the price down enough to make this make sense at the scale they're talking about. Weird niches are a thing, but a million of these is at least 1e6 * 1200kg = 1.2e9 kg, at the initial price of $400/kg, every 5 years, or spending a 100 billion dollars in the first year and only getting it down to 50 billion dollars per year a decade from now.
+This doesn't prevent SpaceX from spending money on launching such things before that point, and there may even be weird niche uses where this makes more sense than anything else, but SpaceX are not close to getting the price down enough to make this make sense at the scale they're talking about. Weird niches are a thing, but a million of these is at least 1e6 * 1200 kg = 1.2e9 kg, at the initial price of $400/kg, every 5 years, or spending a 100 billion dollars in the first year and only getting it down to 50 billion dollars per year a decade from now.
 
-<h3>"Space is big" vs. Kessler syndrome</h3>
+<h2>"Space is big" vs. Kessler syndrome</h2>
 
 Space is big, but the bit we can get to is much smaller than it seems.
 
@@ -92,7 +127,7 @@ Even if better monitoring could help, which it won't, it would be a small help: 
 
 So, options, and why they won't work:
 
-<h4>Spread them out by altitude while still keeping them in sun-synchronous low earth orbit like the current plan is</h4>
+<h3>Spread them out by altitude while still keeping them in sun-synchronous low earth orbit like the current plan is</h3>
 
 If you want to accept a minimum gap of 1km with other things at the same altitude, that means the data center satellites have to be spaced 2km apart and the other stuff has to aim for the exact half-way point each time.
 
@@ -109,7 +144,84 @@ If you do this, the only-a-bit-over 40,000 km circumference of the orbit has aro
   </figcaption>
 </figure>
 
-<h4>Put them all of them in a single sun-synchronous low earth orbit so none of them can hit each other</h4>
+I know I'm a bit verbose, so to emphasise what I am and am not saying:
+
+I am <strong>not</strong> saying this is a contiguous impassable barrier.
+
+I <strong>am</strong> saying that this renders all orbits passing through this band unsafe.
+
+All circular orbits at this altitude, even when they are not sun-synchronous, plus all non-circular orbits that intersect this band. You initially launched something into a lower orbit, and you want to raise it past this band? You have half an orbital period (close to 48 minutes) to complete that manoeuvre. You have something above that orbit you want to de-orbit? You have half an orbital period to complete that manoeuvre.
+
+This is fine for chemical engines, but not ion drives: even at an optimistic 100 mN/kW, replacing one of the data center satellites at the highest of these shells would need:
+
+<figure>
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mrow>
+
+    <!-- Power definition -->
+    <mi>P</mi>
+    <mo>=</mo>
+
+    <!-- Expanded electric power expression -->
+    <mfrac>
+      <mrow>
+        <mi>G</mi>
+        <mo>(</mo>
+        <msub><mi>m</mi><mn>Earth</mn></msub>
+        <mo>+</mo>
+        <msub><mi>m</mi><mn>spacecraft</mn></msub>
+        <mo>)</mo>
+        <mo>&#x2062;</mo>
+        <msub><mi>m</mi><mn>spacecraft</mn></msub>
+      </mrow>
+
+      <mrow>
+        <mn>2</mn>
+        <mi>&#x03B7;</mi>
+        <mi>t</mi>
+      </mrow>
+    </mfrac>
+
+    <mo>&#x2062;</mo>
+
+    <mrow>
+      <mo>(</mo>
+
+      <mfrac>
+        <mn>1</mn>
+        <mrow>
+          <msub><mi>R</mi><mi>Earth</mi></msub>
+          <mo>+</mo>
+          <msub><mi>h</mi><mi>final</mi></msub>
+        </mrow>
+      </mfrac>
+
+      <mo>-</mo>
+
+      <mfrac>
+        <mn>1</mn>
+        <mrow>
+          <msub><mi>R</mi><mi>Earth</mi></msub>
+          <mo>+</mo>
+          <msub><mi>h</mi><mi>initial</mi></msub>
+        </mrow>
+      </mfrac>
+
+      <mo>)</mo>
+    </mrow>
+
+  </mrow>
+</math>
+  <figcaption>Where P is power required, η is engine efficiency, G is gravitational constant, R is radius, m is mass, h is altitude, t is time over which manoeuvre is performed.</figcaption>
+</figure>
+
+Even if you had a 100% efficient electrical thruster (current thrusters are not 100% efficient), this would need a 187.2 kW of the available 120 kW.
+
+That said, you can get past this by increasing the shell spacing by a trivial amount: the entire reason I've specified 2 km spacing when the safety exclusion zone is 1 km is that this is the cross-over point between where it is and is not possible for another spacecraft to pass through this region without it being less than 1km from something in this constellation. In practice, if we are able to make spacecraft reliably hit a 250 meter wide band between adjacent 1 km exclusion zones, we'd be ready to reduce the size of the exclusion zones to 250 meters. Because of this issue, the shells cannot form one single group like this, they need to be divided into several distinct groups with at least a 1 km gap between them, just to give satellites that don't want to be in a sun-synchronous orbit can aim for during pre-operational and end-of-life transits.
+
+Crucially, the exact number of groups with gaps between them depends not only on what performance SpaceX achieves, but on what <em>everyone else</em> achieves, because everyone needs those gaps to be able transit these shells.
+
+<h3>Put them all of them in a single sun-synchronous low earth orbit so none of them can hit each other</h3>
 
 The circumference of the Earth is 40,000 km or 40e6 meters; going up 500 km only increases this by 2*π*500 km ~= 3142 km, less than 10%. If you put a million objects in a single orbit near earth they will have a separation between their centers of about 40 meters.
 
@@ -126,7 +238,7 @@ The circumference of the Earth is 40,000 km or 40e6 meters; going up 500 km only
 
 As you can see just by looking at it, this blocks off *all* other orbits at the same altitude, because nobody sane is going to try passing though a 20m wide gap at orbital speed. The other way around, there's a lot of junk that isn't under control (as previously cited, the standard deviation of in-track error at ISS altitudes is 10-30 km per day, or 500-1500 times the 20m gap between these satellites), and if SpaceX were to try to maintain a 1km gap from oncoming uncontrolled debris, they would be forced to move 50 satellites at the same time, 25 on each side of the predicted orbital intersection. This means either "have even less margin along-track" or "move to different altitude".
 
-<h4>Spread them out like Starlink</h4>
+<h3>Spread them out like Starlink</h3>
 
 This makes it much, much worse, as each of the data center satellites now has to perform collision avoidance manoeuvres on <em>almost all other one million data center satellites</em> and not just the much smaller number of all the other ten thousand or so non-data center satellites.
 
@@ -147,7 +259,7 @@ And yet, no: If you have a million satellites, even spread over 50 shells (much 
 
 The good news: If you plug in <a href="https://pepl.engin.umich.edu/pdf/2021_AIAA_Hall.pdf">typical values for a Hall effect thruster (about 50-60 mN/kW)</a>, you need about 1kW. That's basically fine.
 
-The bad news: If you plug in typical ISP of a Hall effect thruster (1,600 s on Wikipedia), you find a 1200kg satellite with 1438 m/s/year delta-v and a 5 year lifespan takes you in the start of the exponential of the rocket equation and requires 700 kg of propellent.
+The bad news: If you plug in typical ISP of a Hall effect thruster (1,600 s on Wikipedia), you find a 1200 kg satellite with 1438 m/s/year delta-v and a 5 year lifespan takes you in the start of the exponential of the rocket equation and requires 700 kg of propellent.
 
 The worse news: I'm still underestimating fuel use, and your motion in orbit isn't as simple as stationary kinematics would have you guess (e.g. if you accelerate you go into a higher orbit which causes you to move slower than you started).
 
@@ -165,7 +277,7 @@ So, what does this do?
 <ol>
 <li>1 km target minimum separation, but actual displacement from that before manoeuvres is biased towards the outside by area being radius squared
 <li>impulse delta-v per manoeuvre is inversely proportional to available time</li>
-<li>engines are actually ion drives, they cannot be approximated as impulse events; at 120 kW input and 50 mN/kW performance, the maximum engine thrust is 120 kW * 50 mN/kW = 6 N, that into F = ma gives a = F/m = 6N/1200kg = 0.005 m/s/s
+<li>engines are actually ion drives, they cannot be approximated as impulse events; at 120 kW input and 50 mN/kW performance, the maximum engine thrust is 120 kW * 50 mN/kW = 6 N, that into F = ma gives a = F/m = 6N/1200 kg = 0.005 m/s/s
 <li>The average close encounter has a separation of 150m</li>
 <li>By simple kinematics, it takes 245s to displace horizontally 150m when your acceleration is limited to 0.005 m/s/s</li>
 <li>This is small enough that it's not meaningfully changed orbital mechanics</li>
@@ -185,11 +297,11 @@ Again, that's per-shell, because it is spreading a million satellites things ove
 
 Even with all of these close encounters, it still manages to monopolise an orbital volume about the same as sea level to the Kármán line.
 
-<h3>How much compute even is this?</h3>
+<h2>How much compute even is this?</h2>
 
 Even you do solve (or ignore) absolutely all of the above problems, all these million satellites at 120 kW each wouldn't even cover half the reportedly currently-planned 300 GW of AI data centers in the USA alone.
 
-<h3>If you could do this, you can do better things than this</h3> 
+<h2>If you could do this, you can do better things than this</h2> 
 
 The weirder thing is, the fact Musk is even suggesting this shows a colossal lack of imagination on his part.
 
@@ -241,10 +353,12 @@ You can also use the mass stream of an orbital ring as a ballistic superconducto
   </p>
 </aside>
 
-<h3>Summing up</h3>
+<h2>Summing up</h2>
 
 I know some people reading me talking about contiguous orbital rings and thinking something along the lines of "please don't give Musk more ideas".
 
 Even in the unlikely event that he learns of this, do not worry about him succeeding at any of this: Musk has repeatedly demonstrated that while he is fast by the standards of the US space industry, he regularly misses his own deadlines, and he even jokes about this openly. Even with agressive timelines on everything, better than we've seen to date, SpaceX cannot be expected to solve enough of the outstanding problems for it to be worth scaling up to a million satellites of any kind before Musk himself reaches pension age, and there's only a small chance they solve enough of these problems to make it viable before Musk reaches the mean life expectancy for men in the USA (he's just about to turn 55 and life expectancy for men there is 76.5).
 
 On the other hand, if your concern is more about if Musk will turn this into a justification for even more investor money that doesn't end up benefiting anyone, that's a perfectly good reason to worry.
+
+<references />

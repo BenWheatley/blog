@@ -1,0 +1,328 @@
+<html>
+<head>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;background:#000;color:#ccc;font-family:monospace}
+canvas{display:block;border:0.5px solid #222;border-radius:4px}
+#controls{display:flex;flex-direction:column;gap:7px;width:100%;max-width:700px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+label{font-size:12px;color:#888;min-width:160px}
+input[type=range]{flex:1;min-width:80px}
+.val{font-size:12px;color:#ccc;min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:8px;align-items:center}
+button{padding:5px 14px;font-size:12px;background:transparent;color:#ccc;border:0.5px solid #444;border-radius:5px;cursor:pointer}
+button:hover{background:#111}
+#status{font-size:12px;color:#f87;min-height:16px}
+.cbtn{padding:4px 10px;font-size:11px;background:transparent;color:#888;border:0.5px solid #333;border-radius:4px;cursor:pointer}
+.cbtn.active{color:#adf;border-color:#4af}
+</style>
+</head>
+<body>
+
+<div id="wrap">
+<canvas id="c" width="700" height="480"></canvas>
+<div id="controls">
+  <div class="row">
+    <label>separation n (km)</label>
+    <input type="range" id="nSlider" min="0.02" max="20" step="0.02" value="2">
+    <span class="val" id="nVal">2.0 km</span>
+  </div>
+  <div class="row">
+    <label>thrust/mass (mN/kW)</label>
+    <input type="range" id="tmSlider" min="10" max="200" step="1" value="50">
+    <span class="val" id="tmVal">50 mN/kW</span>
+  </div>
+  <div class="row">
+    <label>power p (kW)</label>
+    <input type="range" id="pSlider" min="10" max="500" step="1" value="120">
+    <span class="val" id="pVal">120 kW</span>
+  </div>
+  <div class="row">
+    <label>mass m (kg)</label>
+    <input type="range" id="mSlider" min="200" max="10000" step="10" value="1200">
+    <span class="val" id="mVal">1200 kg</span>
+  </div>
+  <div class="row">
+    <label>camera</label>
+    <div style="display:flex;gap:6px">
+      <button class="cbtn active" id="camPair">pair</button>
+      <button class="cbtn" id="camSingle">chaser</button>
+    </div>
+  </div>
+  <div class="btns">
+    <button id="playBtn">play</button>
+    <button id="resetBtn">reset</button>
+    <span id="status"></span>
+  </div>
+  <div style="font-size:11px;color:#444">1 s wall = 1 min sim &nbsp;|&nbsp; RK4, dt=1s &nbsp;|&nbsp; auto-pauses at 500 km and on collision</div>
+</div>
+</div>
+<script>
+const CV = document.getElementById('c');
+const ctx = CV.getContext('2d');
+const W = CV.width, H = CV.height;
+
+const MU  = 3.986004418e14;
+const RE  = 6371000;
+const R_PAIR  = RE + 500000;
+const R_CHASE = RE + 498000;
+
+let playing = false, hardStop = false;
+let camTarget = 'pair';
+let animId = null, lastWall = null;
+let physAccum = 0;
+const WALL_TO_SIM = 60;
+const DT = 1;
+
+function getParams() {
+  return {
+    n:  parseFloat(document.getElementById('nSlider').value) * 1e3,
+    tm: parseFloat(document.getElementById('tmSlider').value) * 1e-3,
+    p:  parseFloat(document.getElementById('pSlider').value) * 1e3,
+    m:  parseFloat(document.getElementById('mSlider').value),
+  };
+}
+
+function circV(r){ return Math.sqrt(MU/r); }
+
+function buildState() {
+  const { n, tm, p, m } = getParams();
+  const s = Math.sqrt(p / (0.30 * 1361));
+
+  const v_pair  = circV(R_PAIR);
+  const v_chase = circV(R_CHASE);
+  const accel   = (tm * p) / m;          // m/s²
+
+  // Transfer ellipse: perigee=R_CHASE, apogee=R_PAIR
+  const a_tx = (R_CHASE + R_PAIR) / 2;
+  const v_tx_peri = Math.sqrt(MU * (2/R_CHASE - 1/a_tx));  // speed at perigee of transfer orbit
+  const dv1   = v_tx_peri - v_chase;                        // Δv needed
+  const t_burn = dv1 / accel;                               // burn duration (low-thrust approx)
+
+  // Transfer coast time = half-period of transfer ellipse
+  const t_coast = Math.PI * Math.sqrt(a_tx*a_tx*a_tx / MU);
+
+  const t_total = t_burn + t_coast;
+
+  // --- Geometry ---
+  // We want chaser to arrive at angle θ_arrive = PI/2 (top of canvas).
+  // Hohmann apogee is diametrically opposite perigee → perigee at θ_arrive - PI = -PI/2.
+  // During the burn phase the chaser is still near perigee and drifts by ~ω_chase*t_burn.
+  // We place chaser at the true perigee direction, adjusting for burn drift:
+  //   θ_start = (θ_arrive - PI) - omega_chase * t_burn * 0.5
+  // (burn happens centred on perigee, so half burn drift before perigee)
+  const omega_chase = v_chase / R_CHASE;
+  const theta_arrive  = Math.PI / 2;
+  const theta_perigee = theta_arrive - Math.PI;
+  const theta_start   = theta_perigee - omega_chase * (t_burn * 0.5);
+
+  // Chaser initial state
+  const cx0 = R_CHASE * Math.cos(theta_start);
+  const cy0 = R_CHASE * Math.sin(theta_start);
+  const cvx0 = -v_chase * Math.sin(theta_start);
+  const cvy0 =  v_chase * Math.cos(theta_start);
+
+  // Pair midpoint must be at theta_arrive at time t_total.
+  // Pair angular velocity:
+  const omega_pair = v_pair / R_PAIR;
+  // At t=0, pair midpoint angle:
+  const theta_pair_mid_t0 = theta_arrive - omega_pair * t_total;
+  const half_sep = (n / 2) / R_PAIR;
+
+  function makeSat(angle) {
+    return {
+      x:  R_PAIR * Math.cos(angle),
+      y:  R_PAIR * Math.sin(angle),
+      vx: -v_pair * Math.sin(angle),
+      vy:  v_pair * Math.cos(angle),
+    };
+  }
+
+  return {
+    s, n, accel, t_burn, t_coast, t_total,
+    sat1: makeSat(theta_pair_mid_t0 + half_sep),
+    sat2: makeSat(theta_pair_mid_t0 - half_sep),
+    chase: { x: cx0, y: cy0, vx: cvx0, vy: cvy0 },
+    collided: false,
+    reached500: false,
+    simTime: 0,
+  };
+}
+
+let S = null;
+
+function gravAcc(x, y) {
+  const r2 = x*x + y*y, r = Math.sqrt(r2), c = -MU/r2/r;
+  return { ax: c*x, ay: c*y };
+}
+
+function rk4(o, dt, eax=0, eay=0) {
+  function d(x,y,vx,vy){ const {ax,ay}=gravAcc(x,y); return {dvx:ax+eax,dvy:ay+eay,dx:vx,dy:vy}; }
+  const k1=d(o.x,o.y,o.vx,o.vy);
+  const k2=d(o.x+.5*dt*k1.dx,o.y+.5*dt*k1.dy,o.vx+.5*dt*k1.dvx,o.vy+.5*dt*k1.dvy);
+  const k3=d(o.x+.5*dt*k2.dx,o.y+.5*dt*k2.dy,o.vx+.5*dt*k2.dvx,o.vy+.5*dt*k2.dvy);
+  const k4=d(o.x+dt*k3.dx,o.y+dt*k3.dy,o.vx+dt*k3.dvx,o.vy+dt*k3.dvy);
+  o.x  +=dt/6*(k1.dx+2*k2.dx+2*k3.dx+k4.dx);
+  o.y  +=dt/6*(k1.dy+2*k2.dy+2*k3.dy+k4.dy);
+  o.vx +=dt/6*(k1.dvx+2*k2.dvx+2*k3.dvx+k4.dvx);
+  o.vy +=dt/6*(k1.dvy+2*k2.dvy+2*k3.dvy+k4.dvy);
+}
+
+function pause(msg) {
+  playing = false; hardStop = true;
+  document.getElementById('playBtn').textContent = 'play';
+  document.getElementById('status').textContent = msg;
+}
+
+function step(dt) {
+  if (!S || S.collided) return;
+  rk4(S.sat1, dt);
+  rk4(S.sat2, dt);
+
+  let eax=0, eay=0;
+  if (S.simTime < S.t_burn) {
+    const r = Math.sqrt(S.chase.x**2 + S.chase.y**2);
+    eax = S.accel * (-S.chase.y/r);
+    eay = S.accel * ( S.chase.x/r);
+  }
+  rk4(S.chase, dt, eax, eay);
+  S.simTime += dt;
+
+  // Check altitude 500 km
+  const r_c = Math.sqrt(S.chase.x**2 + S.chase.y**2);
+  if (!S.reached500 && r_c >= R_PAIR) {
+    S.reached500 = true;
+    pause('chaser reached 500 km — paused');
+  }
+
+  // Check collision
+  const sz = S.s;
+  for (const sat of [S.sat1, S.sat2]) {
+    if (Math.abs(S.chase.x-sat.x)<sz && Math.abs(S.chase.y-sat.y)<sz) {
+      S.collided = true;
+      pause('collision detected — paused');
+    }
+  }
+}
+
+function tc(wx,wy,cx,cy,sc){ return { sx: W/2+(wx-cx)*sc, sy: H/2-(wy-cy)*sc }; }
+
+function drawOrbit(r, cx, cy, sc, col) {
+  const {sx,sy}=tc(0,0,cx,cy,sc);
+  ctx.beginPath(); ctx.arc(sx,sy,r*sc,0,Math.PI*2);
+  ctx.strokeStyle=col; ctx.lineWidth=0.5; ctx.setLineDash([4,8]); ctx.stroke(); ctx.setLineDash([]);
+}
+
+function drawSat(wx,wy,cx,cy,sc,sz,col) {
+  const {sx,sy}=tc(wx,wy,cx,cy,sc);
+  const px=Math.max(3,sz*sc);
+  ctx.fillStyle=col; ctx.fillRect(sx-px/2,sy-px/2,px,px);
+}
+
+function render() {
+  if (!S) return;
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+
+  const zoom = S.n * 1.2;
+  const sc = Math.min(W,H)/2 / zoom;
+
+  let cx,cy;
+  if (camTarget==='pair') {
+    cx=(S.sat1.x+S.sat2.x)/2; cy=(S.sat1.y+S.sat2.y)/2;
+  } else {
+    cx=S.chase.x; cy=S.chase.y;
+  }
+
+  // Earth
+  const {sx:ex,sy:ey}=tc(0,0,cx,cy,sc);
+  ctx.beginPath(); ctx.arc(ex,ey,Math.max(2,RE*sc),0,Math.PI*2);
+  ctx.fillStyle='#0a1a2e'; ctx.fill();
+  ctx.strokeStyle='#1a3a5e'; ctx.lineWidth=1; ctx.stroke();
+
+  drawOrbit(R_PAIR,  cx,cy,sc,'#1a3a3a');
+  drawOrbit(RE+498000, cx,cy,sc,'#151f1f');
+
+  // Pair sats (dark blue)
+  drawSat(S.sat1.x,S.sat1.y,cx,cy,sc,S.s,'#1b3a8e');
+  drawSat(S.sat2.x,S.sat2.y,cx,cy,sc,S.s,'#1b3a8e');
+
+  // Connector line between pair
+  const {sx:p1x,sy:p1y}=tc(S.sat1.x,S.sat1.y,cx,cy,sc);
+  const {sx:p2x,sy:p2y}=tc(S.sat2.x,S.sat2.y,cx,cy,sc);
+  ctx.beginPath(); ctx.moveTo(p1x,p1y); ctx.lineTo(p2x,p2y);
+  ctx.strokeStyle='#666'; ctx.lineWidth=1.0; ctx.stroke();
+
+  // Chaser (brighter blue)
+  const chaseCol = S.simTime < S.t_burn ? '#4af' : '#2a6aee';
+  drawSat(S.chase.x,S.chase.y,cx,cy,sc,S.s,chaseCol);
+
+  // HUD
+  ctx.font='11px monospace'; ctx.fillStyle='#aaa';
+  const r_c=Math.sqrt(S.chase.x**2+S.chase.y**2);
+  const alt_c=((r_c-RE)/1000).toFixed(3);
+  ctx.fillText(`t = ${fmt(S.simTime)}`, 8, 16);
+  ctx.fillText(`chaser alt = ${alt_c} km`, 8, 30);
+  ctx.fillText(`n = ${(S.n/1000).toFixed(1)} km  s = ${S.s.toFixed(1)} m`, 8, 44);
+  const burn_rem=Math.max(0,S.t_burn-S.simTime);
+  if (burn_rem>0){ ctx.fillStyle='#4af'; ctx.fillText(`burn: ${fmt(burn_rem)} left`, 8, 58); }
+  else { ctx.fillStyle='#383'; ctx.fillText('coasting', 8, 58); }
+  ctx.fillStyle='#aaa';
+  ctx.fillText('dark=pair  bright=chaser (cyan=thrusting)', W-310, 16);
+}
+
+function fmt(s) {
+  if(s<60) return s.toFixed(0)+'s';
+  if(s<3600) return (s/60).toFixed(1)+'min';
+  return (s/3600).toFixed(2)+'hr';
+}
+
+function loop(now) {
+  if (!playing) return;
+  if (lastWall===null) lastWall=now;
+  const wdt=Math.min((now-lastWall)/1000, 0.1);
+  lastWall=now;
+  physAccum+=wdt*WALL_TO_SIM;
+  let steps=0;
+  while(physAccum>=DT && steps<300){ step(DT); physAccum-=DT; steps++; if(!playing) break; }
+  render();
+  if(playing) animId=requestAnimationFrame(loop);
+}
+
+function reset() {
+  playing=false; hardStop=false; lastWall=null; physAccum=0;
+  if(animId) cancelAnimationFrame(animId);
+  document.getElementById('status').textContent='';
+  document.getElementById('playBtn').textContent='play';
+  S=buildState(); render();
+}
+
+document.getElementById('playBtn').addEventListener('click',()=>{
+  if(hardStop) return;
+  playing=!playing;
+  document.getElementById('playBtn').textContent=playing?'pause':'play';
+  if(playing){ lastWall=null; animId=requestAnimationFrame(loop); }
+});
+document.getElementById('resetBtn').addEventListener('click', reset);
+document.getElementById('camPair').addEventListener('click',()=>{
+  camTarget='pair';
+  document.getElementById('camPair').classList.add('active');
+  document.getElementById('camSingle').classList.remove('active');
+});
+document.getElementById('camSingle').addEventListener('click',()=>{
+  camTarget='single';
+  document.getElementById('camPair').classList.remove('active');
+  document.getElementById('camSingle').classList.add('active');
+});
+
+function slider(id,vid,fmt2){
+  const el=document.getElementById(id), out=document.getElementById(vid);
+  el.addEventListener('input',()=>{ out.textContent=fmt2(el.value); reset(); });
+  out.textContent=fmt2(el.value);
+}
+slider('nSlider','nVal',v=>parseFloat(v).toFixed(1)+' km');
+slider('tmSlider','tmVal',v=>parseInt(v)+' mN/kW');
+slider('pSlider','pVal',v=>parseInt(v)+' kW');
+slider('mSlider','mVal',v=>parseInt(v)+' kg');
+
+reset();
+</script>
