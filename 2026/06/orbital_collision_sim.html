@@ -106,9 +106,9 @@ function rk4step(o, dt, eax=0, eay=0){
   };
 }
 
-// Propagate chaser forward and return {t_arrive, theta_arrive}
-// chaser starts at angle theta0 on R_CHASE, burns prograde for t_burn, then coasts to R_PAIR apogee
-function propagateChaser(theta0, accel, t_burn){
+// Propagate chaser under continuous prograde thrust until specific orbital energy
+// matches a circular orbit at R_PAIR, then record arrival angle and time.
+function propagateChaser(theta0, accel){
   const v0 = circV(R_CHASE);
   let o = {
     x:  R_CHASE*Math.cos(theta0),
@@ -116,37 +116,20 @@ function propagateChaser(theta0, accel, t_burn){
     vx: -v0*Math.sin(theta0),
     vy:  v0*Math.cos(theta0),
   };
-
+  const E_target = -MU / (2 * R_PAIR);
+  const T_max = 10 * 2*Math.PI*Math.sqrt(R_PAIR*R_PAIR*R_PAIR/MU);
   let t=0;
-  // Burn phase
-  for(let i=0;i<t_burn;i+=DT){
-    const dt=Math.min(DT, t_burn-i);
+  while(t < T_max){
     const r=Math.sqrt(o.x*o.x+o.y*o.y);
+    const v2=o.vx*o.vx+o.vy*o.vy;
+    const E=0.5*v2 - MU/r;
+    if(E >= E_target) break;
     const eax=accel*(-o.y/r), eay=accel*(o.x/r);
-    o=rk4step(o,dt,eax,eay);
-    t+=dt;
+    o=rk4step(o,DT,eax,eay);
+    t+=DT;
   }
-
-  // Coast phase: integrate until apogee (radial velocity crosses zero going negative)
-  // max coast = 1 full orbit to avoid infinite loop
-  const T_max = 2*Math.PI*Math.sqrt(R_PAIR*R_PAIR*R_PAIR/MU);
-  let prev_rdot = (o.x*o.vx+o.y*o.vy)/Math.sqrt(o.x*o.x+o.y*o.y);
-  let max_r = Math.sqrt(o.x*o.x+o.y*o.y);
-  let t_coast=0;
-  while(t_coast < T_max){
-    const dt2=Math.min(DT, T_max-t_coast);
-    o=rk4step(o,dt2);
-    t+=dt2; t_coast+=dt2;
-    const r=Math.sqrt(o.x*o.x+o.y*o.y);
-    const rdot=(o.x*o.vx+o.y*o.vy)/r;
-    // Stop at apogee: rdot transitions from positive to negative
-    if(rdot<0 && prev_rdot>=0) break;
-    prev_rdot=rdot;
-    max_r=Math.max(max_r,r);
-  }
-
   const theta_arrive=Math.atan2(o.y,o.x);
-  return {t_total:t, theta_arrive, x:o.x, y:o.y};
+  return {t_total:t, theta_arrive};
 }
 
 function buildState(){
@@ -155,17 +138,13 @@ function buildState(){
   const v_chase=circV(R_CHASE);
   const v_pair=circV(R_PAIR);
 
-  // Transfer dv and burn time
-  const a_tx=(R_CHASE+R_PAIR)/2;
-  const v_tx_peri=Math.sqrt(MU*(2/R_CHASE-1/a_tx));
-  const dv1=v_tx_peri-v_chase;
+  // Continuous thrust: spiral up until orbital energy matches 500km circular orbit
   const accel=(tm*p)/m;
-  const t_burn=dv1/accel;
+  const E_target=-MU/(2*R_PAIR);
 
-  // Place chaser at bottom of orbit (-PI/2) as nominal perigee for transfer to top (PI/2)
-  // Then numerically find where it actually arrives
+  // Place chaser at bottom of orbit and numerically find where thrust cuts off
   const theta0=-Math.PI/2;
-  const {t_total, theta_arrive}=propagateChaser(theta0, accel, t_burn);
+  const {t_total, theta_arrive}=propagateChaser(theta0, accel);
 
   // Pair midpoint must be at theta_arrive at t=t_total
   const omega_pair=v_pair/R_PAIR;
@@ -181,7 +160,7 @@ function buildState(){
 
   const v0=circV(R_CHASE);
   return {
-    s, n, accel, t_burn, t_total,
+    s, n, accel, E_target, t_total,
     sat1: makeSat(theta_mid_t0+half_sep),
     sat2: makeSat(theta_mid_t0-half_sep),
     chase:{
@@ -203,23 +182,25 @@ function step(dt){
   S.sat1=rk4step(S.sat1,dt);
   S.sat2=rk4step(S.sat2,dt);
 
+  const r_c_pre=Math.sqrt(S.chase.x**2+S.chase.y**2);
+  const v2_pre=S.chase.vx**2+S.chase.vy**2;
+  const E_now=0.5*v2_pre - MU/r_c_pre;
+  const thrusting = E_now < S.E_target;
   let eax=0,eay=0;
-  if(S.simTime<S.t_burn){
+  if(thrusting){
     const r=Math.sqrt(S.chase.x**2+S.chase.y**2);
     eax=S.accel*(-S.chase.y/r);
     eay=S.accel*(S.chase.x/r);
   }
   S.chase=rk4step(S.chase,dt,eax,eay);
   S.simTime+=dt;
+  S.thrusting=thrusting;
 
   const r_c=Math.sqrt(S.chase.x**2+S.chase.y**2);
-  if(!S.reached500 && S.simTime >= S.t_burn){
-    const rdot=(S.chase.x*S.chase.vx+S.chase.y*S.chase.vy)/r_c;
-    if(r_c >= R_PAIR - 500 && rdot <= 0){
-      S.reached500=true;
-      pauseSim('chaser reached 500 km — paused');
-      return;
-    }
+  if(!S.reached500 && !thrusting){
+    S.reached500=true;
+    pauseSim('chaser reached 500 km orbit — paused');
+    return;
   }
   const sz=S.s;
   for(const sat of [S.sat1,S.sat2]){
@@ -269,7 +250,7 @@ function render(){
   ctx.beginPath(); ctx.moveTo(p1x,p1y); ctx.lineTo(p2x,p2y);
   ctx.strokeStyle='#666'; ctx.lineWidth=1.0; ctx.stroke();
 
-  const chaseCol=S.simTime<S.t_burn?'#4af':'#2a6aee';
+  const chaseCol=S.thrusting?'#4af':'#2a6aee';
   drawSat(S.chase.x,S.chase.y,cx,cy,sc,S.s,chaseCol);
 
   ctx.font='11px monospace'; ctx.fillStyle='#aaa';
@@ -277,9 +258,8 @@ function render(){
   ctx.fillText(`t = ${fmt(S.simTime)}`, 8, 16);
   ctx.fillText(`chaser alt = ${((r_c-RE)/1000).toFixed(3)} km`, 8, 30);
   ctx.fillText(`n = ${(S.n/1000).toFixed(1)} km  s = ${S.s.toFixed(1)} m`, 8, 44);
-  const br=Math.max(0,S.t_burn-S.simTime);
-  if(br>0){ ctx.fillStyle='#4af'; ctx.fillText(`burn: ${fmt(br)} left`,8,58); }
-  else { ctx.fillStyle='#383'; ctx.fillText('burn complete — coasting to apogee',8,58); }
+  if(S.thrusting){ ctx.fillStyle='#4af'; ctx.fillText('thrusting',8,58); }
+  else { ctx.fillStyle='#383'; ctx.fillText('in orbit',8,58); }
   ctx.fillStyle='#aaa';
   ctx.fillText('dark=pair  bright=chaser (cyan=thrusting)',W-310,16);
 }
