@@ -9,13 +9,13 @@ etc.; the index number of the li is used as <a href="#name">[number]</a> in the 
 -->
 
 <auto flags="p" />
-<h2>What you can do instead of those data centers in space, and why.</h2>
+<h1>What you can do instead of those data centers in space, and why.</h1>
 
 Everyone and their dog has opinions about data centers in space.
 
 I'm a dog (on the internet), and here's some points of interest.
 
-<toc />
+<toc ignore="h1" />
 
 <h2>Caveats</h2>
 
@@ -45,13 +45,57 @@ TODO: show working
 
 Unfortunately, that's not the only problem. The most efficient satellite radiator I've found has a mass efficiency of 
 
-<h2>Will it even save water?</h2>
+<h2>Hardware lifespan and what does radiation do to computers</h2>
 
-There's a lot of people out there with axes to grind about AI who use bad maths to overestimate how much water each chat with an LLM actually uses. However, it doesn't matter: Putting the same compute module with the same PV on the ground necessarily means the water use during operation is the same, while eliminating the water cost of making and launching a rocket (yes, launching: <a href="https://www.nasa.gov/humans-in-space/water-deluge-test-a-success-at-launch-pad-39b/">deluge systems use a lot of water very quickly</a>).
+The actual failure rate depends on a lot of different things, so would be impossible to make even an informed guess without a finalised design. To give you the flavour of it:
+
+Current LLMs are fairly resistant to radiation flipping bits. Experiments show that even if you inject a completely different token at the end, the models do a good impression of acting like a human who occasionally says the wrong thing: they apologise for saying a silly word and go back to what they were doing before. Unfortunately not all errors are so benign: if the bit flip happens in the weights rather than the activations, it introduces a permanent shift in the outputs. On the plus side, a small number of these are also survivable, and this can be fixed by reloading the weights.
+
+Modern compute hardware now has such small features that <a href="https://en.wikipedia.org/wiki/Electromigration">electromigration</a> (atoms moving around inside a solid because of the electrons hitting them) is what limits lifespan. This means that a chip on the ground powered by PV will last longer just by not being switched on. How much that matters depends on the temperature of the chip, and also how much and often the temperature varies because thermal fatigue is also a thing.
+
+The ball-park estimates I've seen say that the radiation hazard from the <a href="https://en.wikipedia.org/wiki/South_Atlantic_Anomaly">South Atlantic Anomaly</a> would have such a negative impact that it makes more sense to forego continuous sunlight just to avoid it; however shielding is always possible if you want to pay for higher-mass spacecraft.
 
 <h2>PV in spaaaaaaaace</h2>
 
-Yes, space can avoid clouds (trivially) and night (less trivially, as the option is sun-synchronous orbit or an unaffordable higher orbit), but this is a factor of about 6x and the lifetime of satellites is about 6x shorter than the lifetime of panels on the ground, so it doesn't help if you're limited by the capacity of your PV factories.
+Yes, space can avoid clouds (trivially) and night (less trivially, as the option is sun-synchronous orbit or an unaffordable higher orbit), but this is a factor of about 6x.
+
+The lifetime of satellites is about 6x shorter than the lifetime of panels on the ground, so it doesn't help if you're limited by how many GW-peak of new photovoltaic modules your PV factories can manufacture each year, nor if you're limited by how much you want to spend on them. For this part, every joule of energy you spend on compute costs exactly the same, the only benefit you can have from space is how expensive it is to time-shift those joules are from daytime to nighttime, i.e. "are batteries more or less expensive than going to space?".
+
+So, let's see what that is.
+
+The only tricky part is keeping track of the difference between what a kWh is doing. A lot of people make one specific mistake here, thinking that to supply 1 kW with batteries for a year needs 1 kW * 1 year = 8,760 kWh, which is forgetting to account for that battery getting recharged every day. For the sake of simplicity, I'm going to treat the actual battery needed as the period between recharging, 24 hours, and not complicate things with an integral of power use minus power delivery:
+
+[cost per kW (power) to LEO] = [cost per kg to LEO] * [mass of PV per kW]
+
+[cost per 1 kW battery that lasts 24 hours] = [cost per 24 kWh battery] = [Battery $/kWh capacity] * 24 kWh
+
+Except for one extra thing: a battery on the ground can be expected to last 10 years between replacement, while the spacecraft get replaced every 5 years. This makes the batteries twice as good as those numbers suggest, or:
+
+[cost per 1 kW battery that lasts 24 hours] = [Battery $/kWh capacity] * 24 kWh / 2
+
+To put it another way:
+
+If you <em>don't</em> go to space, you need a 24 kWh battery between your PV and your 1 kW load, while you wait for the sun to come back to where it was yesterday. <a href="https://ourworldindata.org/grapher/price-of-lithium-ion-battery-cells">If your battery costs the $78/kWh that LiIon batteries cost in 2024</a>, that battery cost $936.
+
+Now compare this to going to space. First let us be maximally generous and assume not only that SpaceX does what Musk suggests but also we get similar breakthroughs in PV, then after that compare this to less generous estimates.
+
+So, first we take <a href="https://www.pv-magazine.com/2021/02/17/space-based-pv-sheets-with-power-output-of-1000-w-kg/">1000 W/kg photovoltaics</a> (ignoring for now that this is cell-level not system-level, and also an announcement of research rather than a product), and also that SpaceX gets down to their stretch price of $10/kg (never mind for now that this strain credulity even when just considering fuel costs), the cost to launch it in the first place is just $10. Clearly a win for space.
+
+Then we take the launch costs of $200/kg that Alphabet<citation name="alphabet-study" /> researchers estimated was the cross-over point. They didn't explicitly give a power density, but fortunately <a href="https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems/">NASA has a page about 121 W/kg (MMA Design, Hawk), while they also state "empirical upper envelope about ~200 W/kg for deployed systems" but a quick skim didn't tell me much more than that, now the cost of putting 1 kW into space is 1 kW / (200 W/kg) = 5 kg, 5 kg * $200/kg = $1000. It is a good sign that Alphabet's estimates essentially match my own here. (Note that the Alphabet researchers expressly frame the time horizon for reaching $200/kg as a learning curve, dependent on how much stuff SpaceX actually manages to launch, and even with extremely generous launch rates, they still think it would take a decade to lower prices to this level).
+
+Finally, if we take the estimated launch cost when Starship becomes available for launches to LEO, we can look up the one customer that's publicly known at this time, <a href="https://www.sec.gov/ix?doc=/Archives/edgar/data/1788060/000162828026016543/voyg-20251231.htm">Voyager Technologies, Inc., who said in a recent FCC filing "The Company has a commitment for launch services for the Starlab program. As of December 31, 2025, the Company had a commitment for one launch at a future estimated launch date for $90.0 million"</a>. Assuming this is the price for 100 tons (because SpaceX's own website for Starship says "100+" metric tons rather than anything specific like "101" tons), this is a cost of $900/kg. While this price represents a fantastic improvement over the previous state of the art, when the specific power of PV is 200 W/kg, we can see it costs $4,500 to put 1 kW into LEO.
+
+So, if you believe SpaceX on their price forecast *and also* don't think batteries will get much cheaper, then yes this can make sense. If you don't, it doesn't. And in either case, when they start launching, it absolutely doesn't make sense.
+
+<h2>Will it even save water?</h2>
+
+There's a lot of people out there with axes to grind about AI who use bad maths to overestimate how much water each chat with an LLM actually uses. However, it doesn't matter: As we've just shown the cooling power of the radiator is improved by putting it on the ground, and that 
+
+ it is trivially obvious that putting the same compute module with the same PV and same cooling on the ground necessarily means the lifetime water use during operation is the same, while eliminating the water cost of making and launching a rocket (yes, launching: <a href="https://www.nasa.gov/humans-in-space/water-deluge-test-a-success-at-launch-pad-39b/">deluge systems use a lot of water very quickly</a>).
+
+As a reminder: Because the PV itself physically lasts longer on the ground (30-40 years) than in space (~5 before burning up for what's being discussed at present), any given photovoltaic module produces the same total energy over the course of its lifetime. The difference from night and winter and clouds, that just delays when the energy comes out, it doesn't make the total smaller. This also means that if you insist on each unit of compute getting 24/7 use, even though you just have 6x the size of PV array, that PV array lasts 6x longer and just gets reused when you replace the compute.
+
+This only leaves on question: what's the water cost needed to manufacture enough batteries to last overnight?
 
 <h2>Ground side</h2>
 
