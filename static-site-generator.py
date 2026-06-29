@@ -54,8 +54,12 @@ _AUTO_TAG_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Matches a self-closing <toc /> tag (with optional whitespace).
-_TOC_TAG_RE = re.compile(r'<toc\s*/>', re.IGNORECASE)
+# Matches a self-closing <toc /> tag with an optional ignore="h1,h2,..." attribute.
+# Group 1 captures the comma-separated ignore list (or None if absent).
+_TOC_TAG_RE = re.compile(
+    r'<toc(?:\s+ignore=["\']([^"\']*)["\'])?\s*/>',
+    re.IGNORECASE,
+)
 
 # Matches an h1–h6 opening tag, capturing level and any existing attributes.
 _HEADING_RE = re.compile(
@@ -74,9 +78,20 @@ def _slugify(text):
 
 
 def _build_toc(headings):
-    """Build a nested <ol> TOC from a list of (level, anchor, text) tuples."""
+    """Build a nested <ol> TOC from a list of (level, anchor, text) tuples.
+
+    Levels are re-normalised relative to the minimum level present so that the
+    TOC always starts at depth 0.  This means that if h1 is excluded via the
+    ignore attribute and the first heading in the list is h2, the TOC still
+    opens with a flat <ol> rather than a spuriously indented one.
+    """
     if not headings:
         return ''
+
+    # Re-normalise: shift all levels down so the minimum becomes 1.
+    min_level = min(level for level, _, _ in headings)
+    headings = [(level - min_level + 1, anchor, text)
+                for level, anchor, text in headings]
 
     lines = ['<nav id="toc">', '<ol>']
     prev_level = headings[0][0]
@@ -104,9 +119,27 @@ def _build_toc(headings):
 
 
 def process_toc(content):
-    """Replace <toc /> with a generated table of contents and add anchors to headings."""
-    if not _TOC_TAG_RE.search(content):
+    """Replace <toc /> with a generated table of contents and add anchors to headings.
+
+    Supports an optional ignore attribute listing heading levels to exclude from
+    the TOC (anchors are still injected into those headings so deep-links work,
+    they just don't appear as TOC entries).  Example:
+
+        <toc ignore="h1" />
+        <toc ignore="h1,h2" />
+    """
+    tag_match = _TOC_TAG_RE.search(content)
+    if not tag_match:
         return content
+
+    # Parse the ignore list: "h1,h2" -> {1, 2}
+    ignore_str = tag_match.group(1) or ''
+    ignored_levels = set()
+    for token in ignore_str.split(','):
+        token = token.strip().lower()
+        m = re.fullmatch(r'h([1-6])', token)
+        if m:
+            ignored_levels.add(int(m.group(1)))
 
     seen = {}
     headings = []
@@ -118,7 +151,9 @@ def process_toc(content):
         count = seen.get(base_slug, 0) + 1
         seen[base_slug] = count
         anchor = base_slug if count == 1 else f'{base_slug}_{count}'
-        headings.append((level, anchor, inner))
+        # Only add to TOC if not in the ignore list.
+        if level not in ignored_levels:
+            headings.append((level, anchor, inner))
         return m.group(0)
 
     _HEADING_RE.sub(_record_heading, content)
@@ -138,6 +173,7 @@ def process_toc(content):
             return m.group(0)
         return f'<h{level_str}{attrs} id="{anchor}">{inner}{close_tag}'
 
+    # Anchors are injected into ALL headings regardless of ignore list.
     content = _HEADING_RE.sub(_inject_anchor, content)
     toc_html = _build_toc(headings)
     content = _TOC_TAG_RE.sub(toc_html, content, count=1)
