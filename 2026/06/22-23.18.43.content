@@ -1,25 +1,15 @@
-<!--TODO: add custom markup to SSG parser:
-
-<citation name=".*"></citation> and <references /> -> work together; <references /> is a section for references, with <h2>References</h2> then list of all unique <citation></citation> elements. The citation elements become
-	<ol><li><a href="#[first backlink]">[a]</a><a href="#second backlink">[a]</a><cite>…</cite></li>
-etc.; the index number of the li is used as <a href="#name">[number]</a> in the body; the references list has back-references to the body and there may be multiple uses of any given citation; the contents of the <cite></cite> is the contents of a non-empty <citation></citation>; it should throw an error and stop when a given name has two different <citation> tags with different non-empty bodies AND ALSO when a name only has <citation> tags with empty bodies, i.e.:
-<citation name="foo">bar</citation><citation name="foo" /> - good
-<citation name="foo" /><citation name="foo">bar</citation> - also good, ordering irrelevant
-<citation name="foo"></citation> - bad, there's only one foo and it is empty<citation name="foo">bar</citation><citation name="foo">waz</citation> - bad, redefines contents of foo
--->
-
 <auto flags="p" />
 <h1>What you can do instead of those data centers in space, and why.</h1>
 
 Everyone and their dog has opinions about data centers in space.
 
-I'm a dog (on the internet), and here's some points of interest.
+I'm a dog (on the internet), and here's some points of interest; some of the usual talking points are valid, some are not, and I have also noticed some issues which have not yet been widely discussed.
 
 <toc ignore="h1" />
 
 <h2>Caveats</h2>
 
-As detailed designs do not exist, for the sake of discussion I will be going with other analysis' best guesses, the most optimistic of which seems to be 120 kW power and 1200 kg mass. This is already an optimistic power to mass ratio:
+As detailed designs do not exist, for the sake of discussion I will be going with other analysis' best guesses, the most optimistic of which seems to be 120 kW power and 1200 kg mass. This is already an optimistic power to mass ratio at a satellite level:
 
 <figure>
 <table>
@@ -43,7 +33,7 @@ Cooling is neither easy nor impossible: Space forces you to use radiative emissi
 
 TODO: show working
 
-Unfortunately, that's not the only problem. The most efficient satellite radiator I've found has a mass efficiency of 
+Unfortunately, that's not the only problem. The most efficient satellite radiator I've found has a mass efficiency of (TODO: find citation and number), while the most efficient PV I've found has a specific power (at the module level, not cell level) of 200 W/kg, and for our target mass and power of 1200 kg and 120 kW, this leaves (TODO: sum) for everything else.
 
 <h2>Hardware lifespan and what does radiation do to computers</h2>
 
@@ -61,7 +51,7 @@ Yes, space can avoid clouds (trivially) and night (less trivially, as the option
 
 The lifetime of satellites is about 6x shorter than the lifetime of panels on the ground, so it doesn't help if you're limited by how many GW-peak of new photovoltaic modules your PV factories can manufacture each year, nor if you're limited by how much you want to spend on them. For this part, every joule of energy you spend on compute costs exactly the same, the only benefit you can have from space is how expensive it is to time-shift those joules are from daytime to nighttime, i.e. "are batteries more or less expensive than going to space?".
 
-So, let's see what that is.
+To steel-man the case for orbital compute, I am assuming the only thing being launched here is the PV, i.e. that either the compute and cooling is a negligible mass. So, let's see what that is.
 
 The only tricky part is keeping track of the difference between what a kWh is doing. A lot of people make one specific mistake here, thinking that to supply 1 kW with batteries for a year needs 1 kW * 1 year = 8,760 kWh, which is forgetting to account for that battery getting recharged every day. For the sake of simplicity, I'm going to treat the actual battery needed as the period between recharging, 24 hours, and not complicate things with an integral of power use minus power delivery:
 
@@ -87,15 +77,19 @@ Finally, if we take the estimated launch cost when Starship becomes available fo
 
 So, if you believe SpaceX on their price forecast *and also* don't think batteries will get much cheaper, then yes this can make sense. If you don't, it doesn't. And in either case, when they start launching, it absolutely doesn't make sense.
 
+And again, this is steel-manning the case for orbital compute, where the mass of 1 kW of computer and 1 kW of radiator, and all the other things spacecraft need, and the cost of manufacturing a spacecraft to put the data center and PV into, are being ignored for the calculation of how to get to orbit. For scale, the overall power/mass ratio of Starlink v2 mini was 49 W/kg<citation name="alphabet-study" />, which makes the cross-over point where going to space is about the same as leaving it on the ground and using currently available batteries for night is 1 kW / (49 W/kg) = 20.41 kg, $936 / 20.41 kg ~= $45.86/kg even if the satellites themselves were free. The work from Alphabet that says $200/kg explicitly models the specific power of spacecraft improving significantly to reach that number.
+
 <h2>Will it even save water?</h2>
 
-There's a lot of people out there with axes to grind about AI who use bad maths to overestimate how much water each chat with an LLM actually uses. However, it doesn't matter: As we've just shown the cooling power of the radiator is improved by putting it on the ground, and that 
+There's a lot of people out there with axes to grind about AI who use bad maths to overestimate how much water each chat with an LLM actually uses. However, it doesn't matter: As we've just shown the cooling power of the radiator is improved by putting it on the ground, and that per unit of energy, PV in space is no better than PV on the ground (because it lasts longer on the ground by the same proportion it makes the energy faster in space), there are only two real questions:
 
- it is trivially obvious that putting the same compute module with the same PV and same cooling on the ground necessarily means the lifetime water use during operation is the same, while eliminating the water cost of making and launching a rocket (yes, launching: <a href="https://www.nasa.gov/humans-in-space/water-deluge-test-a-success-at-launch-pad-39b/">deluge systems use a lot of water very quickly</a>).
+(1) How much water is used by actually launching to space, both from <a href="https://www.nasa.gov/humans-in-space/water-deluge-test-a-success-at-launch-pad-39b/">deluge systems use</a> and from making or reusing a rocket and its fuel?
 
-As a reminder: Because the PV itself physically lasts longer on the ground (30-40 years) than in space (~5 before burning up for what's being discussed at present), any given photovoltaic module produces the same total energy over the course of its lifetime. The difference from night and winter and clouds, that just delays when the energy comes out, it doesn't make the total smaller. This also means that if you insist on each unit of compute getting 24/7 use, even though you just have 6x the size of PV array, that PV array lasts 6x longer and just gets reused when you replace the compute.
+(2) What's the water cost needed to manufacture enough batteries to last overnight?
 
-This only leaves on question: what's the water cost needed to manufacture enough batteries to last overnight?
+TODO: these two, notes follow, cite properly
+
+Batteries can be made at a water cost of 28 L per kWh: https://www.mdpi.com/2076-3298/12/1/24
 
 <h2>Ground side</h2>
 
@@ -126,7 +120,7 @@ Other companies, albeit I mean Alphabet and Alphabet owns more of SpaceX than al
   <a href="https://arxiv.org/abs/2511.19468">
     Towards a future space-based, highly scalable AI infrastructure system design
   </a>. arXiv:2511.19468.
-</cite>
+</citation>
 
 While Musk's limit price for Starship is less than the Alphabet "does it make sense" price estimate, that Alphabet estimate comes with the following: "a learning curve analysis suggests launch to low-Earth orbit (LEO) may reach ≲$200/kg by the mid-2030s", i.e. they don't expect SpaceX to hit even their number for a decade, let alone Musk's number.
 
