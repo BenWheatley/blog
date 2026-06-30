@@ -5,6 +5,7 @@ import os
 import sys
 import errno
 import re
+from collections import OrderedDict
 from datetime import datetime
 import argparse
 import rebuild_indexes
@@ -47,6 +48,126 @@ _BLOCK_ONELINER_RE = re.compile(
 # HTML comment boundaries.
 _COMMENT_OPEN_RE  = re.compile(r'<!--')
 _COMMENT_CLOSE_RE = re.compile(r'-->')
+
+# Matches both self-closing and paired <citation> tags.
+# Group 1: name when double-quoted; group 2: name when single-quoted.
+# Group 3: body content (None if self-closing; possibly empty str if paired-empty).
+# Retrieve name with: m.group(1) or m.group(2)
+_CITATION_RE = re.compile(
+    '<citation\\s+name=(?:"([^"]+)"|\'([^\']+)\')\\s*(?:/>()|>(.*?)</citation\\s*>)',
+    re.IGNORECASE | re.DOTALL,
+)
+
+# Matches the <references /> tag.
+_REFERENCES_RE = re.compile(r'<references\s*/>', re.IGNORECASE)
+
+
+def _backlink_label(n):
+    """Convert 0-based index to Wikipedia-style back-link label: 0→a, 1→b, 26→aa …"""
+    label = ''
+    n += 1
+    while n > 0:
+        n, r = divmod(n - 1, 26)
+        label = chr(ord('a') + r) + label
+    return label
+
+
+def process_citations(content, source_path='<unknown>'):
+    """Process <citation name="…">…</citation> and <references /> tags.
+
+    Pass 1 – scan all citation tags in document order to assign reference
+             numbers (first appearance of a name wins), collect body text,
+             and validate consistency.  Errors:
+               • a name has two different non-empty bodies   → fatal
+               • a name has no non-empty body at all         → fatal
+             Either condition prints to stderr and calls sys.exit(1), leaving
+             any already-written output files untouched.
+
+    Pass 2 – replace each inline citation tag with a numbered anchor link:
+               <a id="cite-NAME-N" href="#ref-NAME">[NUMBER]</a>
+
+    Pass 3 – replace <references /> with:
+               <h2>References</h2>
+               <ol>
+                 <li id="ref-NAME">
+                   <a href="#cite-NAME-1">[a]</a><a href="#cite-NAME-2">[b]</a>
+                   <cite>…body…</cite>
+                 </li>
+                 …
+               </ol>
+    """
+    if not _REFERENCES_RE.search(content):
+        return content
+
+    # ── Pass 1: scan ──────────────────────────────────────────────────────────
+    ref_order   = []               # names in first-appearance order
+    ref_body    = {}               # name → body str, or None if not yet seen
+    occurrences = OrderedDict()    # name → [] (anchor ids filled in pass 2)
+    errors      = []
+
+    for m in _CITATION_RE.finditer(content):
+        name            = m.group(1) or m.group(2)
+        is_self_closing = m.group(3) is not None  # sentinel group present = self-closing
+        raw_body        = None if is_self_closing else m.group(4)
+        body     = raw_body.strip() if raw_body is not None else None  # None = self-closing or empty
+
+        if name not in occurrences:
+            ref_order.append(name)
+            occurrences[name] = []
+            ref_body[name]    = None
+
+        if body:  # non-empty defining tag
+            if ref_body[name] is not None and ref_body[name] != body:
+                errors.append(
+                    f"Citation '{name}' defined with conflicting bodies:\n"
+                    f"  existing : {ref_body[name]!r}\n"
+                    f"  new      : {body!r}"
+                )
+            else:
+                ref_body[name] = body
+
+    for name in ref_order:
+        if not ref_body.get(name):
+            errors.append(
+                f"Citation '{name}' is used but has no non-empty body defined."
+            )
+
+    if errors:
+        for e in errors:
+            print(f"\033[91mError in {source_path}: {e}\033[0m", file=sys.stderr)
+        sys.exit(1)
+
+    ref_num = {name: i + 1 for i, name in enumerate(ref_order)}
+
+    # ── Pass 2: replace inline citation tags with numbered links ──────────────
+    use_count = {}
+
+    def replace_citation(m):
+        name = m.group(1) or m.group(2)
+        n    = use_count.get(name, 0) + 1
+        use_count[name] = n
+        anchor_id = f'cite-{name}-{n}'
+        occurrences[name].append(anchor_id)
+        num = ref_num[name]
+        return f'<a id="{anchor_id}" href="#ref-{name}">[{num}]</a>'
+
+    content = _CITATION_RE.sub(replace_citation, content)
+
+    # ── Pass 3: replace <references /> with rendered list ─────────────────────
+    items = []
+    for name in ref_order:
+        backlinks = ''.join(
+            f'<a href="#{anchor}">[{_backlink_label(i)}]</a>'
+            for i, anchor in enumerate(occurrences[name])
+        )
+        items.append(
+            f'<li id="ref-{name}">{backlinks}<cite>{ref_body[name]}</cite></li>'
+        )
+
+    references_html = '<h2>References</h2>\n<ol>\n' + '\n'.join(items) + '\n</ol>'
+    content = _REFERENCES_RE.sub(references_html, content, count=1)
+    return content
+
 
 # Matches a self-closing <auto .../> tag and captures the flags attribute value.
 _AUTO_TAG_RE = re.compile(
@@ -366,7 +487,7 @@ def main(template_path, output_dir, no_warn=False, verbose=False, force_update=F
                 with open(content_file_path, 'r') as content_file:
                     raw_content = content_file.read()
 
-                processed_content = process_toc(process_auto_markup(raw_content))
+                processed_content = process_toc(process_citations(process_auto_markup(raw_content), source_path=content_file_path))
 
                 # Inject into template
                 result = template_content.replace(
