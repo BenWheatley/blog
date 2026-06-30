@@ -1,5 +1,5 @@
 <auto flags="p" />
-<h1>What you can do instead of those data centers in space, and why.</h1>
+<h1>Pros (and prose) and cons about those data centers in space</h1>
 
 Everyone and their dog has opinions about data centers in space.
 
@@ -139,6 +139,8 @@ This causes problems regardless of if you:
 <li>Spread them out by altitude while still keeping them in sun-synchronous low earth orbit like the current plan is</li>
 <li>Put them all of them in a single sun-synchronous low earth orbit so none of them can hit each other</li>
 <li>Spread them out like Starlink currently is</li>
+<li>Have swarms, where each group has many satellites significantly closer to each other than the usual safety separation, like Google's Project Suncatcher</li>
+<li>Have fewer, bigger satellites</li>
 </ol>
 
 The reasons are slightly different in each case.
@@ -272,7 +274,7 @@ The circumference of the Earth is 40,000 km or 40e6 meters; going up 500 km only
 
 As you can see just by looking at it, this blocks off *all* other orbits at the same altitude, because nobody sane is going to try passing though a 20m wide gap at orbital speed. The other way around, there's a lot of junk that isn't under control (as previously cited, the standard deviation of in-track error at ISS altitudes is 10-30 km per day, or 500-1500 times the 20m gap between these satellites), and if SpaceX were to try to maintain a 1km gap from oncoming uncontrolled debris, they would be forced to move 50 satellites at the same time, 25 on each side of the predicted orbital intersection. This means either "have even less margin along-track" or "move to different altitude".
 
-<h3>Spread them out like Starlink</h3>
+<h3>Spread them out like Starlink currently is</h3>
 
 This makes it much, much worse, as each of the data center satellites now has to perform collision avoidance manoeuvres on <em>almost all other one million data center satellites</em> and not just the much smaller number of all the other ten thousand or so non-data center satellites.
 
@@ -321,6 +323,18 @@ Again, that's per-shell, because it is spreading a million satellites things ove
 
 Even with all of these close encounters, it still manages to monopolise an orbital volume about the same as sea level to the Kármán line.
 
+<h3>Have swarms, where each group has many satellites significantly closer to each other than the usual safety separation, like Google's Project Suncatcher</h3>
+
+TODO: this
+
+https://arxiv.org/pdf/2511.19468
+
+https://www.researchgate.net/publication/404957220_Designing_Dense_Satellite_Clusters_for_Distributed_Space-based_Datacenters
+
+<h3>Have fewer, bigger satellites</h3>
+
+TODO: this
+
 <h2>How much compute even is this?</h2>
 
 Even you do solve (or ignore) absolutely all of the above problems, all these million satellites at 120 kW each wouldn't even cover half the reportedly currently-planned 300 GW of AI data centers in the USA alone.
@@ -352,7 +366,7 @@ Aside from all the above problems I've just described about space data center sa
     Orbital Ring Systems and Jacob’s Ladders – II
   </a>, Section 3.4. 
   Journal of the British Interplanetary Society, 36, 115–230.
-</cite>. Even at German domestic rates that's cheap enough for day trips (person+luggage ≤ 100kg) to LEO for rich people, or holidays for poor people (about as much as short-haul flight on a non-budget airline), while at the global LCOE for new PV it could put you in LEO for be the price of a fancy meal. This is much, much cheaper space access than Starship itself is promising even at the most optimistic; if Starship is wagon on the Oregon Trail, an orbital ring at this scale would already be a railroad, and that railroad would be able to reduce costs enough to haul up enough material to upgrade it to the space equivalent of the interstate highway network.
+</cite>. Even at German domestic rates that's cheap enough for day trips (person+luggage ≤ 100kg) to LEO for rich people, or holidays for poor people (about as much as short-haul flight on a non-budget airline), while at the global LCOE for new PV it could put you in LEO for be the price of a fancy meal. This is much, much cheaper space access than Starship itself is promising even at the most optimistic; if Starship is wagon on the Oregon Trail, an orbital ring at this scale would already be a railroad, and that railroad would be able to reduce costs enough to haul up enough material to upgrade it to the space equivalent of the interstate highway network. (If there is or is not demand of the space equivalent of the interstate highway network, is a question for further research).
 
 Also, with that kind of cost reduction, you will unlock cheap access to a lot of space that is still unaffordable even with the greatest optimism about what Starship might do, e.g. the moon stops being a stupidly expensive place to put your data centers (the moon may have other reasons against it, e.g. it's 1.3 light seconds away and has nights that last 14 earth days, but the cost won't be the problem).
 
