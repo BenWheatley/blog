@@ -96,7 +96,18 @@ def process_citations(content, source_path='<unknown>'):
                  …
                </ol>
     """
-    if not _REFERENCES_RE.search(content):
+    has_references_tag = bool(_REFERENCES_RE.search(content))
+    has_citation_tags   = bool(_CITATION_RE.search(content))
+
+    if has_citation_tags and not has_references_tag:
+        print(
+            f"\033[91mError in {source_path}: <citation> tag(s) found but no "
+            f"<references /> tag is present in the document.\033[0m",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    if not has_references_tag:
         return content
 
     # ── Pass 1: scan ──────────────────────────────────────────────────────────
@@ -166,6 +177,97 @@ def process_citations(content, source_path='<unknown>'):
 
     references_html = '<h2>References</h2>\n<ol>\n' + '\n'.join(items) + '\n</ol>'
     content = _REFERENCES_RE.sub(references_html, content, count=1)
+    return content
+
+
+# Matches a paired <footnote>…</footnote> tag (never self-closing).
+_FOOTNOTE_RE = re.compile(
+    r'<footnote\s*>(.*?)</footnote\s*>',
+    re.IGNORECASE | re.DOTALL,
+)
+
+# Matches the <footnotes /> tag.
+_FOOTNOTES_RE = re.compile(r'<footnotes\s*/>', re.IGNORECASE)
+
+
+def process_footnotes(content, source_path='<unknown>'):
+    """Process <footnote>…</footnote> and <footnotes /> tags.
+
+    Unlike <citation>, footnotes are always paired (never self-closing), are
+    numbered purely by document order, and are never de-duplicated or reused
+    — each <footnote> tag is a one-off.
+
+    Pass 1 – scan all <footnote> tags in document order to assign numbers and
+             collect their raw body text.
+
+    Pass 2 – replace each <footnote>…</footnote> with an inline back-link:
+               <a href="#footnote-N"><sup>N</sup></a>
+
+    Pass 3 – replace <footnotes /> with:
+               <h2>Footnotes</h2>
+               <ol>
+                 <li>
+                   <aside id="footnote-N">
+                     <p><sup>N</sup> …body, paragraph-wrapped…
+                     <a href="#footnote-ref-N">↩</a></p>
+                   </aside>
+                 </li>
+                 …
+               </ol>
+
+    Footnote bodies are run through the same paragraph-wrapping logic used by
+    the <auto flags="p" /> feature, so multi-paragraph bodies get proper <p>
+    tags and single-paragraph bodies (the common case) end up with one <p>
+    wrapping the <sup> marker, the text, and the back-link together.
+
+    If <footnote> tags are present without a <footnotes /> tag anywhere in the
+    document, this is a fatal error (the inline markers would have nowhere to
+    link to).
+    """
+    has_footnotes_tag  = bool(_FOOTNOTES_RE.search(content))
+    has_footnote_tags   = bool(_FOOTNOTE_RE.search(content))
+
+    if has_footnote_tags and not has_footnotes_tag:
+        print(
+            f"\033[91mError in {source_path}: <footnote> tag(s) found but no "
+            f"<footnotes /> tag is present in the document.\033[0m",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    if not has_footnotes_tag:
+        return content
+
+    # ── Pass 1: scan and number ────────────────────────────────────────────
+    bodies = [m.group(1) for m in _FOOTNOTE_RE.finditer(content)]
+
+    # ── Pass 2: replace each <footnote> with its numbered inline back-link ─
+    counter = {'n': 0}
+
+    def replace_footnote(m):
+        counter['n'] += 1
+        n = counter['n']
+        return f'<a id="footnote-ref-{n}" href="#footnote-{n}"><sup>{n}</sup></a>'
+
+    content = _FOOTNOTE_RE.sub(replace_footnote, content)
+
+    # ── Pass 3: build and insert the footnotes list ────────────────────────
+    items = []
+    for i, raw_body in enumerate(bodies, start=1):
+        # Paragraph-wrap the body the same way <auto flags="p" /> would, so
+        # the marker and back-link end up inside the resulting <p> alongside
+        # the footnote text.
+        marker = f'<sup>{i}</sup>'
+        backlink = f'<a href="#footnote-ref-{i}">\u21a9</a>'  # ↩
+        body_with_marker = f'{marker}{raw_body.strip()}\n{backlink}'
+        wrapped_body = _apply_flag_p(body_with_marker)
+
+        items.append(
+            f'<li>\n<aside id="footnote-{i}">\n{wrapped_body}\n</aside>\n</li>'
+        )
+
+    footnotes_html = '<h2>Footnotes</h2>\n<ol>\n' + '\n'.join(items) + '\n</ol>'
+    content = _FOOTNOTES_RE.sub(footnotes_html, content, count=1)
     return content
 
 
@@ -487,7 +589,11 @@ def main(template_path, output_dir, no_warn=False, verbose=False, force_update=F
                 with open(content_file_path, 'r') as content_file:
                     raw_content = content_file.read()
 
-                processed_content = process_toc(process_citations(process_auto_markup(raw_content), source_path=content_file_path))
+                processed_content = raw_content
+                processed_content = process_citations(processed_content, source_path=content_file_path)
+                processed_content = process_footnotes(processed_content, source_path=content_file_path)
+                processed_content = process_toc(processed_content)
+                processed_content = process_auto_markup(processed_content)
 
                 # Inject into template
                 result = template_content.replace(
