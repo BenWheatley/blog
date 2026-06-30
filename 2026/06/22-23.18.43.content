@@ -278,12 +278,7 @@ This makes it much, much worse, as each of the data center satellites now has to
 
 But "much, much worse" is vague, nobody who loves the vision is going to care about vague statements like that, so let me demonstrate with specifics:
 
-Over the previously cited "average Starlink satellite had to perform 14 collision-avoidance manoeuvres in 6 months" period (reported in July 2024), Starlink went from 5,100 operational satellites to 6,200.stroke:black="fn1">
-  <p>
-    <sup>1</sup>
-    This is less than the 10,413 from the most recent citation I found while writing, though given how fast they launch them this has a good chance of being out of date
-  </p>
-</aside>
+Over the previously cited "average Starlink satellite had to perform 14 collision-avoidance manoeuvres in 6 months" period (reported in July 2024), Starlink went from 5,100 operational satellites to 6,200<footnote>This is less than the 10,413 from the most recent citation I found while writing, though given how fast they launch them this has a good chance of being out of date.</footnote>
 
 Going from this to a million (like SpaceX is talking about) means increasing by a factor of about 100, which (naïvely) means each of them goes from manoeuvres every 13 days to manoeuvres every 3 hours.
 
@@ -299,12 +294,7 @@ The worse news: I'm still underestimating fuel use, and your motion in orbit isn
 
 Let's calculate for avoiding a 1km bubble around each spacecraft, and as this is no longer a hand-wave dismissal we need to assume a random collision rather than perfectly centered. Because we're no longer assuming perfectly centered, each satelite will on average be moving 1-sqrt(0.5) ~= 30% of the separation distance, and we can split it between both satellites otherwise we're double-counting everyone's manoeuvring, so 1km * 0.3 * 0.5.
 
-You may (naïvely) assume that this means we need to move each satellite 1km * 0.3 = 150m on each encounter, and the mean time between encounters is about 3 hours, use basic mechanics to get the delta-v, multiply up, but nope, you need to convert the un-adjusted closest approach into a required delta-v first and then take the mean of that… and the time between close approaches isn't going to be a constant, it too is a distribution and the less time you have the faster you need to get out of the way, and that means a higher delta-v per manoeuvre.<aside role="doc-footnote" id="fn2">
-  <p>
-    <sup>2</sup>
-    Someone with more knowledge than I may say "Wait! You should be using a … distribution" at this point. The exact distribution isn't something I'm confident of without dong another degree specifically in this field, though in this economy I may well end up doing that.
-  </p>
-</aside>
+You may (naïvely) assume that this means we need to move each satellite 1km * 0.3 = 150m on each encounter, and the mean time between encounters is about 3 hours, use basic mechanics to get the delta-v, multiply up, but nope, you need to convert the un-adjusted closest approach into a required delta-v first and then take the mean of that… and the time between close approaches isn't going to be a constant, it too is a distribution and the less time you have the faster you need to get out of the way, and that means a higher delta-v per manoeuvre.<footnote>Someone with more knowledge than I may say "Wait! You should be using a … distribution" at this point. The exact distribution isn't something I'm confident of without dong another degree specifically in this field, though in this economy I may well end up doing that.</footnote>
 
 So, what does this do?
 
@@ -341,10 +331,9 @@ The weirder thing is, the fact Musk is even suggesting this shows a colossal lac
 
 Lets say you can solve the problems of all the other stuff at the same altitude. Debris, other people who want to use the orbit, perturbations, all of it: Once you've fixed all that, one small tweak turns this into a marvellous futuristic megastructure of the kind Musk likes to talk about.
 
-All you need to do is change my previous suggestion and make it a little non-square, specifically 10-by-40m rather than 20-by-20m, and you can make make them all touch and form <em>a contiguous ring around the planet</em>; then instead of using the power for compute in a suboptimal data center, you attach some magnets to form a magnetic tube (like, say, a very narrow very fast hyperloop, only you don't need walls to hold in the vacuum because you're in space and that's free), and turn the whole thing into a massive linear accelerator. This particular structure is a well-known thing called an <a href="https://en.wikipedia.org/wiki/Orbital_ring">"orbital ring"</a>, and unlike the data center satellites you don't need to throw the thing away every few years.<aside role="doc-footnote" id="fn3">
-  <p>
-    <sup>3</sup>
-    The real-life proposals for an orbital ring in isn't at all the same as the big-O "Orbital ring" in Iain M. Banks. The real life orbital ring proposal is much much smaller than Banks' fiction.
+All you need to do is change my previous suggestion and make it a little non-square, specifically 10-by-40m rather than 20-by-20m, and you can make make them all touch and form <em>a contiguous ring around the planet</em>; then instead of using the power for compute in a suboptimal data center, you attach some magnets to form a magnetic tube (like, say, a very narrow very fast hyperloop, only you don't need walls to hold in the vacuum because you're in space and that's free), and turn the whole thing into a massive linear accelerator. This particular structure is a well-known thing called an <a href="https://en.wikipedia.org/wiki/Orbital_ring">"orbital ring"</a>, and unlike the data center satellites you don't need to throw the thing away every few years.<footnote>
+The real-life proposals for an orbital ring in isn't at all the same as the big-O "Orbital ring" in Iain M. Banks. The real life orbital ring proposal is much much smaller than Banks' fiction.
+    
 <figure>
   <img
     src="orbital-v-orbital-scaled.svg"
@@ -355,13 +344,7 @@ All you need to do is change my previous suggestion and make it a little non-squ
     <strong>An orbital ring (small, hypothetical) and a Banks Orbital (large, fictional), to scale.</strong>
   </figcaption>
 </figure>
-  </p>
-</aside><aside role="doc-footnote" id="fn4">
-  <p>
-    <sup>4</sup>
-      If he sees this, will <a href="https://www.youtube.com/@AdamSomething">YouTube's Adam Something</a> praise me for suggesting a space railroad, or criticise me for suggesting a gadgetbahn? I honestly have no idea. Don't get me wrong, with current technology it is definitely a gadgetbahn, but he does like his infrastructure and I don't know how he feels about things when the person suggesting it says are multiple decades of hard and expensive work away
-    </p>
-</aside>
+</footnote><footnote>If he sees this, will <a href="https://www.youtube.com/@AdamSomething">YouTube's Adam Something</a> praise me for suggesting a space railroad, or criticise me for suggesting a gadgetbahn? I honestly have no idea. Don't get me wrong, with current technology it is definitely a gadgetbahn, but he does like his infrastructure and I don't know how he feels about hypothetical infrastructure that the person suggesting it expressly says are multiple decades of hard and expensive work away.</footnote>
 
 Aside from all the above problems I've just described about space data center satellites, which would also make an orbital ring hard to build (and probably others I've not thought of), if you were able to actually build an orbital ring, the designers estimated it would reduce launch costs to LEO down to 9 kWh/kg<cite>
   Birch, P. (1982). 
@@ -373,19 +356,9 @@ Aside from all the above problems I've just described about space data center sa
 
 Also, with that kind of cost reduction, you will unlock cheap access to a lot of space that is still unaffordable even with the greatest optimism about what Starship might do, e.g. the moon stops being a stupidly expensive place to put your data centers (the moon may have other reasons against it, e.g. it's 1.3 light seconds away and has nights that last 14 earth days, but the cost won't be the problem).
 
-This completely different use of this much mass in orbit gets even better: the design of an orbital ring includes towers (or cables) lowered from it to the ground, which are stationary with respect to the ground. This means you can also make this a space-based power solution without having any of the usual concerns about microwaves orbit-to-ground power needing a 30 km contiguous receiver<aside role="doc-footnote" id="fn5">
-  <p>
-    <sup>5</sup>
-    and even marginally helps with the other problem that your enemies may threaten war if you can't prove to them that you didn't hide massive lasers in it, given one tethered to the ground on the equator isn't going over countries with a credible military
-  </p>
-</aside>, and once you've got the minimum viable orbital ring build you can expand it horizontally to get more PV and more mass capability.
+This completely different use of this much mass in orbit gets even better: the design of an orbital ring includes towers (or cables) lowered from it to the ground, which are stationary with respect to the ground. This means you can also make this a space-based power solution without having any of the usual concerns about microwaves orbit-to-ground power needing a 30 km contiguous receiver<footnote>And even marginally helps with the other problem that your enemies may threaten war if you can't prove to them that you didn't hide massive lasers in it, given one tethered to the ground on the equator isn't going over countries with a credible military</footnote>, and once you've got the minimum viable orbital ring build you can expand it horizontally to get more PV and more mass capability.
 
-You can also use the mass stream of an orbital ring as a ballistic superconductor to send power worldwide. People don't normally bother with ballistic superconductors because they're not made of quantum shenanigans, but you're not losing energy while in orbit so they would work.<aside role="doc-footnote" id="fn6">
-  <p>
-    <sup>6</sup>
-    That said though, you may be losing energy from eddy currents to keep the mass stream from touching the stationary elements. Then again, you lose power to a superconductor by having to keep the cooling running…
-  </p>
-</aside>
+You can also use the mass stream of an orbital ring as a ballistic superconductor to send power worldwide. People don't normally bother with ballistic superconductors because they're not made of quantum shenanigans, but you're not losing energy while in orbit so they would work.<footnote>That said though, you may be losing energy from eddy currents to keep the mass stream from touching the stationary elements. Then again, you lose power to a superconductor by having to keep the cooling running…</footnote>
 
 <h2>Summing up</h2>
 
@@ -394,5 +367,7 @@ I know some people reading me talking about contiguous orbital rings and thinkin
 Even in the unlikely event that he learns of this, do not worry about him succeeding at any of this: Musk has repeatedly demonstrated that while he is fast by the standards of the US space industry, he regularly misses his own deadlines, and he even jokes about this openly. Even with agressive timelines on everything, better than we've seen to date, SpaceX cannot be expected to solve enough of the outstanding problems for it to be worth scaling up to a million satellites of any kind before Musk himself reaches pension age, and there's only a small chance they solve enough of these problems to make it viable before Musk reaches the mean life expectancy for men in the USA (he's just about to turn 55 and life expectancy for men there is 76.5).
 
 On the other hand, if your concern is more about if Musk will turn this into a justification for even more investor money that doesn't end up benefiting anyone, that's a perfectly good reason to worry.
+
+<footnotes />
 
 <references />
