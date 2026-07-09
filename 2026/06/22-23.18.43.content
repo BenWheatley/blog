@@ -75,7 +75,9 @@ Then we take the launch costs of $200/kg that Alphabet<citation name="alphabet-s
 
 Finally, if we take the estimated launch cost when Starship becomes available for launches to LEO, we can look up the one customer that's publicly known at this time, <a href="https://www.sec.gov/ix?doc=/Archives/edgar/data/1788060/000162828026016543/voyg-20251231.htm">Voyager Technologies, Inc., who said in a recent FCC filing "The Company has a commitment for launch services for the Starlab program. As of December 31, 2025, the Company had a commitment for one launch at a future estimated launch date for $90.0 million"</a>. Assuming this is the price for 100 tons (because SpaceX's own website for Starship says "100+" metric tons rather than anything specific like "101" tons), this is a cost of $900/kg. While this price represents a fantastic improvement over the previous state of the art, when the specific power of PV is 200 W/kg, we can see it costs $4,500 to put 1 kW into LEO.
 
-So, if you believe SpaceX on their price forecast *and also* don't think batteries will get much cheaper, then yes this can make sense. If you don't, it doesn't. And in either case, when they start launching, it absolutely doesn't make sense.
+So, if you believe SpaceX on their price forecast *and also* don't think batteries will get much cheaper, then yes this can make financial sense. If you don't, it doesn't. And in either case, when they start launching, it absolutely doesn't make financial sense.
+
+(Note: <strong>financial</strong> sense. It isn't possible to have special insights about every possible special case, so even though I cannot think of any case where an orbital data center makes more sense than an orbital telecommunications satellite connecting to a ground-based data center, I do not wish to rule that out).
 
 And again, this is steel-manning the case for orbital compute, where the mass of 1 kW of computer and 1 kW of radiator, and all the other things spacecraft need, and the cost of manufacturing a spacecraft to put the data center and PV into, are being ignored for the calculation of how to get to orbit. For scale, the overall power/mass ratio of Starlink v2 mini was 49 W/kg<citation name="alphabet-study" />, which makes the cross-over point where going to space is about the same as leaving it on the ground and using currently available batteries for night is 1 kW / (49 W/kg) = 20.41 kg, $936 / 20.41 kg ~= $45.86/kg even if the satellites themselves were free. The work from Alphabet that says $200/kg explicitly models the specific power of spacecraft improving significantly to reach that number.
 
@@ -103,9 +105,20 @@ Actually manufacturing this much stuff isn't implausible, but so far as I can se
 
 Light: light from Starlink is already messing with ground astronomy, this is at least 100x the number of objects, and they will be brighter simply because they are bigger. All discussion puts the current plan into a sun-synchronous orbit, which makes this worse, as that means they're all chasing local twilight which is the specific point in any possible orbit where a satellite is going to be most visible (because that's when a satellite is still in sunlight and not hidden from the sun by the earth, and yet also the bit of sky it's in is dark and not blue because the sun has set for the people on the ground).
 
-CO2: total of all the industry for manufacturing as well as the rocket fuel, around 10 megatons/year. While not great, it's small compared to the current global total of ~40,000 megatons/year.
+They will also be worse than Starlink, because one of Starlink's mitigations is that when they are crossing the terminator between day and night, they change the angle of the PV array to point away from Earth, but this reduces power output by 25%<citation name="SpaceX-BRIGHTNESS-MITIGATION">
+  SpaceX (2022),
+  <a href="https://web.archive.org/web/20260530162309/https://api.starlink.com/public-files/BrightnessMitigationBestPracticesSatelliteOperators.pdf">
+    Brightness Mitigation Best Practices for Satellite Operators
+  </a>. https://api.starlink.com/public-files/BrightnessMitigationBestPracticesSatelliteOperators.pdf via archive.org link.
+</citation>, but the proposed data centers ar <em>always</em> in this situation, applying this mitigation would remove one of the main supposed benefits of putting data centers in space.
 
-Ozone damaging stuff: present, but probably not enough to be a big deal. With emphasis on "probably": it is unclear in part because it depends exactly what the burned up metalic debris ends up doing.
+TODO: https://arxiv.org/pdf/2306.06657
+
+TODO: iframe for webgl simulation
+
+CO2: total of all the industry for manufacturing as well as the rocket fuel, is estimated to be around 10 megatons/year. While not great, it's small compared to the current global total of ~40,000 megatons/year. TODO: find better citation and/or show working to derive
+
+Ozone damaging stuff: present, but probably not enough to be a big deal. With emphasis on "probably", as unfortunately it is unclear specifically because it depends exactly what the burned up metalic debris ends up doing.
 
 All that metal burning up: unclear effect on ozone, but there's a good chance this would cool things down and seed clouds. Low chance of injuries on the ground as very unlikely to hit ground intact.
 
@@ -136,11 +149,11 @@ Even though near-earth space is bigger than Earth and it's full thickness of atm
 
 This causes problems regardless of if you:
 <ol>
-<li>Spread them out by altitude while still keeping them in sun-synchronous low earth orbit like the current plan is</li>
+<li>Spread them out by altitude while still keeping them in sun-synchronous low earth orbit like SpaceX plan</li>
 <li>Put them all of them in a single sun-synchronous low earth orbit so none of them can hit each other</li>
 <li>Spread them out like Starlink currently is</li>
 <li>Have swarms, where each group has many satellites significantly closer to each other than the usual safety separation, like Google's Project Suncatcher</li>
-<li>Have fewer, bigger satellites</li>
+<li>Have fewer, bigger satellites, like Starcloud</li>
 </ol>
 
 The reasons are slightly different in each case.
@@ -149,9 +162,7 @@ But first, how dangerous are we talking? A grain of rice would hit with the same
 
 And how close is too close? Back in 2021 there was a report of a "near miss" meaning "58m". SpaceX disputes this, <cite><a href="https://cdn.arstechnica.net/wp-content/uploads/2021/04/SpaceX-OW-Ex-Parte.pdf">SpaceX filing to the FCC, April 20, 2021</a></cite> saying the closest approach was about 1km and the probability of collision was between 1e-4 and 1e-5 (1:10k to 1:100k). The graph at the end of that filing says it peaked at 1e-2, which is much much worse (around 1:100), and other sources says the Space Force put the probability at 1.3% (close enough to 1:100)<cite><a href="https://phys.org/news/2021-05-starlink-oneweb-maneuver-constellations.html">Starlink and OneWeb have their first avoidance maneuver with each other's constellations, Paul M. Sutter, Universe Today, May 12, 2021</a></cite>. Now, with even just the current Starlink constellation, the odds can't in general be as high 1.3%, because if they were then the mean lifespan of each satellite before collision would be about 1000 days. So let's be generous and assume that SpaceX actually uses the 1km threshold they mention in their FCC filing.
 
-Can you reduce that margin with better monitoring? Not really, as everything in orbit is being constantly affected by <a href="https://colorado.pressbooks.pub/introorbitalmechanics/chapter/chapter-10-perturbations/">everything from residual atmospheric drag to gravitational harmonics introduces an error</a>. Atmospheric drag in particular isn't even constant, because increased solar wind meaningfully impacts the drag in LEO.
-
-For a sense of scale, Stella, at 900-1000km and with low area-to-mass (low drag), has a bit less than 1km/day along-track uncertainty.<cite><a href="https://arxiv.org/pdf/1304.0842">Development of a MATLAB/STK TLE Accuracy Assessment Tool, in support of the NASA Ames Space Traffic Management Project, James Mason, 2013, arXiv:1304.0842</a></cite>
+Can you reduce that margin with better monitoring? Not really, as everything in orbit is being constantly affected by <a href="https://colorado.pressbooks.pub/introorbitalmechanics/chapter/chapter-10-perturbations/">everything from residual atmospheric drag to gravitational harmonics introduces an error</a>. Atmospheric drag in particular isn't even constant, because increased solar wind meaningfully impacts the drag in LEO. For a sense of scale, Stella, at 900-1000km and with low area-to-mass (low drag), has a bit less than 1km/day along-track uncertainty.<cite><a href="https://arxiv.org/pdf/1304.0842">Development of a MATLAB/STK TLE Accuracy Assessment Tool, in support of the NASA Ames Space Traffic Management Project, James Mason, 2013, arXiv:1304.0842</a></cite>
 
 A more recent analysis of CubeSats released from the ISS (around 400km), showed "The 1-σ in-track propagation error after one day ranges from 10-30 km".<cite><a href="https://digitalcommons.usu.edu/smallsat/2015/all2015/58/">Orbit Determination from Two Line Element Sets of ISS-Deployed CubeSats, Kathleen Riesing, 2015</a></cite>
 
@@ -163,7 +174,7 @@ Even if better monitoring could help, which it won't, it would be a small help: 
 
 So, options, and why they won't work:
 
-<h3>Spread them out by altitude while still keeping them in sun-synchronous low earth orbit like the current plan is</h3>
+<h3>Spread them out by altitude while still keeping them in sun-synchronous low earth orbit like SpaceX plan</h3>
 
 If you want to accept a minimum gap of 1km with other things at the same altitude, that means the data center satellites have to be spaced 2km apart and the other stuff has to aim for the exact half-way point each time.
 
@@ -276,9 +287,30 @@ As you can see just by looking at it, this blocks off *all* other orbits at the 
 
 <h3>Spread them out like Starlink currently is</h3>
 
-This makes it much, much worse, as each of the data center satellites now has to perform collision avoidance manoeuvres on <em>almost all other one million data center satellites</em> and not just the much smaller number of all the other ten thousand or so non-data center satellites.
+At these densities, putting them in different orbits at the same altitudes is strictly worse than having them in the same orbit. Consider a "full" orbit from before (doesn't matter if you mean "touching" or "2 km between them", whatever you count as "full"):
+
+<ul>
+<li>Take any satellite</li>
+<li>Rotate its orbit however much you want</li>
+<li>The new orbit crosses the old orbit in two places, where the satellite is now, and where it will be in half an orbit from now</li>
+<li><strong>If nothing perturbs the orbits</strong>, then gap would move at exactly the same rate… <strong>but things do perturbs the orbits, so they generally won't hit that gap</strong></li>
+</ul>
+
+TODO: consider what happens with putting multiple satellites through the same hole and then this: https://math.stackexchange.com/questions/270937/how-can-you-construct-as-many-intersections-as-possible-with-n-lines#270942 
+
+And that's just if you move <em>one</em> satellite to any other orbit. If you try to move most of them, now each of the data center satellites now has to perform collision avoidance manoeuvres on <em>almost all other one million data center satellites</em> rather than just the much smaller number of all the other ten thousand or so non-data center satellites.
 
 But "much, much worse" is vague, nobody who loves the vision is going to care about vague statements like that, so let me demonstrate with specifics:
+
+<h4>Continuously manoeuvre to keep the un-perturbed orbit</h4>
+
+TODO: this
+
+(this is about the phase difference between orbits in different planes: we only care about differences, not effects that influence everything the same like drag)
+
+<h4>Only do "last-minute" manoeuvres</h4>
+
+In this domain, the fleet allows perturbations to build up, so manoeuvres will very quickly become randomly distributed.
 
 Over the previously cited "average Starlink satellite had to perform 14 collision-avoidance manoeuvres in 6 months" period (reported in July 2024), Starlink went from 5,100 operational satellites to 6,200<footnote>This is less than the 10,413 from the most recent citation I found while writing, though given how fast they launch them this has a good chance of being out of date.</footnote>
 
@@ -331,9 +363,15 @@ https://arxiv.org/pdf/2511.19468
 
 https://www.researchgate.net/publication/404957220_Designing_Dense_Satellite_Clusters_for_Distributed_Space-based_Datacenters
 
-<h3>Have fewer, bigger satellites</h3>
+<h3>Have fewer, bigger satellites, like Starcloud</h3>
 
-TODO: this
+TODO: this (https://chatgpt.com/c/6a43ba9c-acc0-83ed-adde-db6256198200)
+
+https://starcloudinc.github.io/wp.pdf
+
+Also covered by https://youtu.be/_qpdUNMt2yg?si=mfulr39Efgvs5IrB
+
+Eye hazard from specular glints?
 
 <h2>How much compute even is this?</h2>
 
