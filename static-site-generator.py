@@ -208,12 +208,16 @@ def process_footnotes(content, source_path='<unknown>'):
                <ol>
                  <li>
                    <aside id="footnote-N">
-                     <p><sup>N</sup> …body, paragraph-wrapped…
+                     <p>…body…
                      <a href="#footnote-ref-N">↩</a></p>
                    </aside>
                  </li>
                  …
                </ol>
+
+    The <sup>N</sup> marker only appears in the inline back-link in the body
+    text; it's omitted from the footnote list itself since the <ol> already
+    provides the numbering there.
 
     Footnote bodies are run through the same paragraph-wrapping logic used by
     the <auto flags="p" /> feature, so multi-paragraph bodies get proper <p>
@@ -257,10 +261,9 @@ def process_footnotes(content, source_path='<unknown>'):
         # Paragraph-wrap the body the same way <auto flags="p" /> would, so
         # the marker and back-link end up inside the resulting <p> alongside
         # the footnote text.
-        marker = f'<sup>{i}</sup>'
         backlink = f'<a href="#footnote-ref-{i}">\u21a9</a>'  # ↩
-        body_with_marker = f'{marker}{raw_body.strip()}\n{backlink}'
-        wrapped_body = _apply_flag_p(body_with_marker)
+        body_with_backlink = f'{raw_body.strip()}\n{backlink}'
+        wrapped_body = _apply_flag_p(body_with_backlink)
 
         items.append(
             f'<li>\n<aside id="footnote-{i}">\n{wrapped_body}\n</aside>\n</li>'
