@@ -373,6 +373,28 @@ Also covered by https://youtu.be/_qpdUNMt2yg?si=mfulr39Efgvs5IrB
 
 Eye hazard from specular glints?
 
+<h2>Geopolitics</h2>
+
+Space has always been militarised, and always been propagandised. If all the above problems are solved, and somehow the winner keeps the "how" secret, then other nations, even other corporations, are going to perform industrial espionage to get those secrets.
+
+Even if they fail, other nations will object to the de-facto seizure of the <a href="https://en.wikipedia.org/wiki/Common_heritage_of_humanity">common heritage of humanity</a> and the violation of the bit of the Outer Space Treaty that says <a href="https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/introouterspacetreaty.html">"outer space is not subject to national appropriation by claim of sovereignty, by means of use or occupation, or by any other means;"</a>.
+
+If the US (or whichever nation hosts the corporation which does this) refuses to engage with such complaints, anti-satellite weapons have already been demonstrated. A million objects in the same orbital plane, let alone a million in the same shell-and-plane, can all be hit with a single launch going around the world in the opposite direction: every 50-90 grams hits as hard as a tank shell.
+
+(TODO: show working for 50-90g)
+
+But who would do such a thing?
+
+North Korea and Iran have both reached orbit. They are secretive and propagandising regimes so we can't be absolutely sure what it costs them per kilogram; however <a href="https://en.antaranews.com/news/81079/rocket-to-cost-n-korea-equivalent-of-feeding-19-mil-for-1-year">intelligence agencies estimated cost of the North Korean Unha-3 itself was $300m</a> (TODO: check for more recent), and <a href="https://en.wikipedia.org/wiki/Unha">the apparent cargo capacity to LEO is 200 kg</a>, which means even they could hit a million targets with each getting the equivalent of a small tank shell for a cost of
+
+$300m / 200kg = $1,500,000/kg
+
+1e6 * 50g * $1,500,000/kg = $75 billion
+
+Fortunately, North Korea isn't rich enough to be able to afford it. Unfortunately, the Iranians have the Simorgh launch vehicle, which intelligence agencies estimated cost (TODO: cost what? Then continue)
+
+At time of writing, we currently have a real life demonstration in and around the Strait of Hormuz that yes, Iran really is totally willing to shoot expensive infrastructure.
+
 <h2>How much compute even is this?</h2>
 
 Even you do solve (or ignore) absolutely all of the above problems, all these million satellites at 120 kW each wouldn't even cover half the reportedly currently-planned 300 GW of AI data centers in the USA alone.
