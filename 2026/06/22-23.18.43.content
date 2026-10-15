@@ -31,9 +31,66 @@ The only critique I give here which is meaningfully impacted by simply scaling t
 
 Cooling is neither easy nor impossible: Space forces you to use radiative emission rather than convective or conductive; the size of the radiator needed is smaller than the size of the PV array you need; at the temperatures these things run at, the same size radiator works better on the ground so you're not actually saving on cooling by going to space, though you will at least definitely not be using the water that upsets people for normal ground-based data centers.
 
-TODO: show working
+(Note: at the temperature chips actually run at. If you somehow made completely new chips which work best at lower than air temperature, the thermal radiation <em>from the air</em> is going to work against you, and you would have to go into space; but nobody actually makes such chips, and the only reason to care about that technology is when compute gets somewhere between four and <em>twelve</em> orders of magnitude more energy efficient than it is today).
 
-Unfortunately, that's not the only problem. The most efficient satellite radiator I've found has a mass efficiency of (TODO: find citation and number), while the most efficient PV I've found has a specific power (at the module level, not cell level) of 200 W/kg, and for our target mass and power of 1200 kg and 120 kW, this leaves (TODO: sum) for everything else.
+<figure>
+  <img
+    src="radiator-space-vs-ground.png"
+    alt="Graph showing the heat rejected by a one square meter radiator as temperature varies, both on the ground and in space. The lines cross at around 57°C, above this temperature the radiator on the ground always beats the radiator in space."
+    width="90%"
+  />
+  <figcaption>
+    <strong>Heat rejection in space vs. on the ground: The lines cross at around 57°C, above this temperature the radiator on the ground always beats the radiator in space. This actually <em>overstates</em> the performance of a radiator in LEO, because heat from the Earth is non-trivial at that altitude, and this reduces the performance of a radiator in LEO for the same reason the radiator on the ground rejects zero heat when it's at air temperature.</strong>
+    Based on code from the 'Splitting Infinity' blog by Sam Harsimony<citation name="splittinginfinity-radiator-cooling">
+  Sam Harsimony, Splitting Infinity,
+  <a href="https://splittinginfinity.substack.com/p/tech-im-skeptical-of-and-why">
+    Tech I'm skeptical of and why
+  </a>
+</citation>.
+  </figcaption>
+</figure>
+
+Unfortunately, that's not the only problem. The most efficient satellite radiator I've found has a mass efficiency of 609 W/kg, with potential for variants to reach 751.5 W/kg<citation name='radiator-mass-efficiency-nasa'>Presentation to NASA by Taylor Maxwell of Advanced Cooling Technologies, Inc., 2014, <a href="https://tfaws.nasa.gov/wp-content/uploads/TFAWS-2014-AT-10.pdf">Low-Cost Radiator for Fission Power Thermal Control</a></citation>, while the most efficient PV I've found has a specific power (at the module level, not cell level) of 252 W/kg<citation name='fraunhofer-space-pv-2026'>Press Release, Fraunhofer Institute for Solar Energy Systems ISE, August 04, 2026, <a href="https://www.ise.fraunhofer.de/en/press-media/press-releases/2026/silicon-photovoltaics-make-power-generation-in-space-more-cost-effective.html">Silicon Photovoltaics Make Power Generation in Space More Cost-Effective</a></citation>, and for our target mass and power of 1200 kg and 120 kW, this leaves about 564 kg for everything else (compute, fuel, superstructure):
+
+<figure>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mtable columnalign="right center left" rowspacing="0.5em">
+    <mtr>
+      <mtd><msub><mi>m</mi><mi>PV</mi></msub></mtd>
+      <mtd><mo>=</mo></mtd>
+      <mtd>
+        <mfrac>
+          <mrow><mn>120000</mn><mtext> W</mtext></mrow>
+          <mrow><mn>252</mn><mtext> W/kg</mtext></mrow>
+        </mfrac>
+        <mo>≈</mo><mn>476.2</mn><mtext> kg</mtext>
+      </mtd>
+    </mtr>
+    <mtr>
+      <mtd><msub><mi>m</mi><mi>radiator</mi></msub></mtd>
+      <mtd><mo>=</mo></mtd>
+      <mtd>
+        <mfrac>
+          <mrow><mn>120000</mn><mtext> W</mtext></mrow>
+          <mrow><mn>751.5</mn><mtext> W/kg</mtext></mrow>
+        </mfrac>
+        <mo>≈</mo><mn>159.7</mn><mtext> kg</mtext>
+      </mtd>
+    </mtr>
+    <mtr>
+      <mtd><msub><mi>m</mi><mi>remaining</mi></msub></mtd>
+      <mtd><mo>=</mo></mtd>
+      <mtd>
+        <mn>1200</mn><mtext> kg</mtext>
+        <mo>−</mo><mn>476.2</mn><mtext> kg</mtext>
+        <mo>−</mo><mn>159.7</mn><mtext> kg</mtext>
+        <mo>≈</mo><mn>564.1</mn><mtext> kg</mtext>
+      </mtd>
+    </mtr>
+  </mtable>
+</math>
+</figure>
+
 
 <h2>Hardware lifespan and what does radiation do to computers</h2>
 
@@ -53,41 +110,61 @@ The lifetime of satellites is about 6x shorter than the lifetime of panels on th
 
 To steel-man the case for orbital compute, I am assuming the only thing being launched here is the PV, i.e. that either the compute and cooling is a negligible mass. So, let's see what that is.
 
-The only tricky part is keeping track of the difference between what a kWh is doing. A lot of people make one specific mistake here, thinking that to supply 1 kW with batteries for a year needs 1 kW * 1 year = 8,760 kWh, which is forgetting to account for that battery getting recharged every day. For the sake of simplicity, I'm going to treat the actual battery needed as the period between recharging, 24 hours, and not complicate things with an integral of power use minus power delivery:
+The only tricky part is keeping track of the difference between what a kWh is doing. A lot of people make one specific mistake here, thinking that to supply 1 kW with batteries for a year needs 1 kW * 1 year = 8,760 kWh, which is forgetting to account for that battery getting recharged every day. What you need to deliver 1 kW continuously is nowhere near that, it's enough battery to last the night, plus a bit more to handle clouds, and a bit more on top for the power output depending on the angle of the panels to the sun. (To pre-empt discussion: yes, you do need to make the PV a bit bigger to charge this battery, but that is effectively already accounted for in the previous paragraph about how the panels physically last logner on the ground, it would be double-counting to include that again here).
 
-[cost per kW (power) to LEO] = [cost per kg to LEO] * [mass of PV per kW]
+For the sake of simplicity, if we put these flat on the ground near the equator, and we specify a per-kW requirements, i.e. you consume 24 kWh in 24 hours, your PV output will look like a half sine wave from 06:00 to 18:00 and peak at π kW (~= 3.14 etc. kW) at noon. The actual output of the panels will charge the batteries between around (P(t since 06:00) = π·sin(πt/12) = 1, sin(πt/12) = 1/π ≈ 0.3183, t = arcsin(0.3183)·12/π = 1.238 hours after dawn and before dusk) 07:14 and 16:46.
 
-[cost per 1 kW battery that lasts 24 hours] = [cost per 24 kWh battery] = [Battery $/kWh capacity] * 24 kWh
+If the batteries could be charged and discharged at 100% efficiency, and you were OK with 100% discharge cycles, and the batteries never lost capacity as they age or get used, this would require only 13.2 kWh; but none of that is valid, so multiply that 13.2 kWh by the factors for each of those things and you get and you get about 22.1 kWh:
 
-Except for one extra thing: a battery on the ground can be expected to last 10 years between replacement, while the spacecraft get replaced every 5 years. This makes the batteries twice as good as those numbers suggest, or:
+<figure>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mn>13.2</mn><mo>&#x2009;</mo><mi mathvariant="normal">kWh</mi>
+  <mo>&#x00D7;</mo>
+  <munder>
+    <mn>(1/0.95)</mn>
+    <mtext mathsize="70%">discharge efficiency</mtext>
+  </munder>
+  <mo>&#x00D7;</mo>
+  <munder>
+    <mn>(1/0.90)</mn>
+    <mtext mathsize="70%">depth of discharge</mtext>
+  </munder>
+  <mo>&#x00D7;</mo>
+  <munder>
+    <mn>(1/0.70)</mn>
+    <mtext mathsize="70%">end-of-life capacity</mtext>
+  </munder>
+  <mo>&#x2248;</mo><mn>22.1</mn><mo>&#x2009;</mo><mi mathvariant="normal">kWh</mi>
+</math>
+</figure>
 
-[cost per 1 kW battery that lasts 24 hours] = [Battery $/kWh capacity] * 24 kWh / 2
+As of 2026, CATL offer high-volume LFP storage at $63/kWh, rated for 8,000 cycles before degrading to 70% capacity.
 
-To put it another way:
+The cost of solving night while on the ground is, per continuous kilowatt, 22.1 kWh storage * $63/kWh = $1392.30. At one cycle per day and 8000 cycles, it remains solved for 21 years 11 months. (Again, it would be double-counting to include "need more PV" because the PV itself lasts logner on the ground and this is already accounted for).
 
-If you <em>don't</em> go to space, you need a 24 kWh battery between your PV and your 1 kW load, while you wait for the sun to come back to where it was yesterday. <a href="https://ourworldindata.org/grapher/price-of-lithium-ion-battery-cells">If your battery costs the $78/kWh that LiIon batteries cost in 2024</a>, that battery cost $936.
+The cost of solving night by going to space, even if everything else besides the PV has zero mass and you get Alphabet's forecasted eventual price to orbit of $200/kg is, continuous kilowatt, and 252 W/kg<citation name='fraunhofer-space-pv-2026' />, is 1 kW / (252 W/kg) * $200/kg = $793.65… but at this price, it only remains solved for about 5 years, so to keep the denominator the same, this is about $3480 to solve a kilowatt for the same 21 years 11 months as the battery will solve a kilowatt.
 
-Now compare this to going to space. First let us be maximally generous and assume not only that SpaceX does what Musk suggests but also we get similar breakthroughs in PV, then after that compare this to less generous estimates.
+And this is today's battery prices vs. a hypothetical future launch price. The learning rate that Alphabet used in order reach their conclusion that SpaceX would get to $200/kg after "just" 370,000 tons to LEO<citation name="alphabet-study" /> was 20%, "meaning the price per kg falls by ∼20% for every doubling of cumulative mass launched". This is about the same as the learning rate for batteries.
 
-So, first we take <a href="https://www.pv-magazine.com/2021/02/17/space-based-pv-sheets-with-power-output-of-1000-w-kg/">1000 W/kg photovoltaics</a> (ignoring for now that this is cell-level not system-level, and also an announcement of research rather than a product), and also that SpaceX gets down to their stretch price of $10/kg (never mind for now that this strain credulity even when just considering fuel costs), the cost to launch it in the first place is just $10. Clearly a win for space.
+To make them equally good, either the satellites have to stay up much longer, or the cost per kilogram to LEO has to reduce at least $3480 / $1392.30 ~= 2.5 times more than batteries reduce in price, which means this only becomes cost-competitive at $80/kg to LEO <em>even if the only thing you need to launch is the PV, not the compute</em>.<footnote>The learning rate is "per doubling of the thing", not "per year", so the cost of launch can indeed go down faster per year than the rate at which the cost of batteries goes down, for example synthetic fuel suddenly gets so cheap everyone stops caring about electric vehicles. However, in the default timeline where no surprises like that happen, we can likely expect 2-3 doublings of battery capacity over the next decade, and hence batteries to become 36% - 48.8% (because (1-((1-0.2)^2) = 0.36, 1-((1-0.2)^3)) = 0.488) even if SpaceX manages an aggressive timeline and gets 370,000 tons launched in <em>only</em> another decade.
 
-Then we take the launch costs of $200/kg that Alphabet<citation name="alphabet-study" /> researchers estimated was the cross-over point. They didn't explicitly give a power density, but fortunately <a href="https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems/">NASA has a page about 121 W/kg (MMA Design, Hawk), while they also state "empirical upper envelope about ~200 W/kg for deployed systems" but a quick skim didn't tell me much more than that, now the cost of putting 1 kW into space is 1 kW / (200 W/kg) = 5 kg, 5 kg * $200/kg = $1000. It is a good sign that Alphabet's estimates essentially match my own here. (Note that the Alphabet researchers expressly frame the time horizon for reaching $200/kg as a learning curve, dependent on how much stuff SpaceX actually manages to launch, and even with extremely generous launch rates, they still think it would take a decade to lower prices to this level).
+For reference on timelines: a decade ago, 2016, Musk was saying in public about how he was going to target the 2018 Mars launch window, while in reality it took until this year (2026) to get to a circular orbit. A decade is a really, really agressive target, so I'm still absolutely steel-manning the case for Starship by using that rather than a more realistic timescale.</footnote>
 
-Finally, if we take the estimated launch cost when Starship becomes available for launches to LEO, we can look up the one customer that's publicly known at this time, <a href="https://www.sec.gov/ix?doc=/Archives/edgar/data/1788060/000162828026016543/voyg-20251231.htm">Voyager Technologies, Inc., who said in a recent FCC filing "The Company has a commitment for launch services for the Starlab program. As of December 31, 2025, the Company had a commitment for one launch at a future estimated launch date for $90.0 million"</a>. Assuming this is the price for 100 tons (because SpaceX's own website for Starship says "100+" metric tons rather than anything specific like "101" tons), this is a cost of $900/kg. While this price represents a fantastic improvement over the previous state of the art, when the specific power of PV is 200 W/kg, we can see it costs $4,500 to put 1 kW into LEO.
+So, if you believe Alphabet on their price forecast <strong>and also</strong> don't think batteries will get much cheaper, and you think that everything else on the satellite can be mass-free (cooling, compute, manoeuvring fuel, all of it), <em>even then it still doesn't make financial sense</em><footnote>Doesn't make <strong>financial</strong> sense. It isn't possible to have special insights about every possible special case, which means that even though I cannot think of any case where an orbital data center makes more sense than an orbital telecommunications satellite connecting to a ground-based data center, I am absolutely not ruling out the possibility that <em>some case</em> exists where it is useful.</footnote>.
 
-So, if you believe SpaceX on their price forecast *and also* don't think batteries will get much cheaper, then yes this can make financial sense. If you don't, it doesn't. And in either case, when they start launching, it absolutely doesn't make financial sense.
+(You may ask "How would you make satellite constellation that doesn't need any manoeuvring fuel?", but that one part is actually possible, and I go into why it's still bad later: Musk is planing a million of these, and the full circumference of a low Earth orbit is only a little more than 40 million meters. You could, at least in principle, make these 40 meters long and join them together. You still need all the other bits, and those other bits still have mass).
 
-(Note: <strong>financial</strong> sense. It isn't possible to have special insights about every possible special case, so even though I cannot think of any case where an orbital data center makes more sense than an orbital telecommunications satellite connecting to a ground-based data center, I do not wish to rule that out).
+For the actual thing Musk is proposing, a million distinct satellites? For scale, the overall power-to-mass ratio of Starlink v2 mini was 49 W/kg<citation name="alphabet-study" />, or 810 $/kW/year, whereas the existing batteries we can already buy costs $1392.30 per 21 years 11 months, which is only 63.53 $/kW/year. Orbit is currently 12.75 times more expensive than batteries, so launch costs would have to get down to $141/kg to be equivalent. The Alphabet study only reaches the "$200/kg" conclusion by also assuming that satellites will themselves have a similar learning curve, and this is fair, but again batteries are also still improving and we can expect them to be 36% - 48.8% cheaper by the time satellites and launch costs reach parity with current systems.
 
-And again, this is steel-manning the case for orbital compute, where the mass of 1 kW of computer and 1 kW of radiator, and all the other things spacecraft need, and the cost of manufacturing a spacecraft to put the data center and PV into, are being ignored for the calculation of how to get to orbit. For scale, the overall power/mass ratio of Starlink v2 mini was 49 W/kg<citation name="alphabet-study" />, which makes the cross-over point where going to space is about the same as leaving it on the ground and using currently available batteries for night is 1 kW / (49 W/kg) = 20.41 kg, $936 / 20.41 kg ~= $45.86/kg even if the satellites themselves were free. The work from Alphabet that says $200/kg explicitly models the specific power of spacecraft improving significantly to reach that number.
+Even if the per-satellite mass is extraordinarily low, the 1200 kg stated previously, because SpaceX would be chasing a moving target, they would need to have already launched the entire fleet of a million before it became worthwhile to have launched a single one of them.
 
 <h2>Will it even save water?</h2>
 
-There's a lot of people out there with axes to grind about AI who use bad maths to overestimate how much water each chat with an LLM actually uses. However, it doesn't matter: As we've just shown the cooling power of the radiator is improved by putting it on the ground, and that per unit of energy, PV in space is no better than PV on the ground (because it lasts longer on the ground by the same proportion it makes the energy faster in space), there are only two real questions:
+There's a lot of people out there with axes to grind about AI who use bad maths to overestimate how much water each chat with an LLM actually uses. However, it doesn't matter: As we've just shown the cooling power of a zero-water radiator (for space) is improved by putting it on the ground, and that per unit of energy PV in space is no better than PV on the ground (because it lasts longer on the ground by the same proportion it makes the energy faster in space), there are only two real questions:
 
-(1) How much water is used by actually launching to space, both from <a href="https://www.nasa.gov/humans-in-space/water-deluge-test-a-success-at-launch-pad-39b/">deluge systems use</a> and from making or reusing a rocket and its fuel?
+(1) How much water is used by actually launching to space, both from <a href="https://www.nasa.gov/humans-in-space/water-deluge-test-a-success-at-launch-pad-39b/">deluge systems use</a> and from making or reusing a rocket and its fuel? And this is every 5 years, again assuming 1200 kg per 120 kW satellite and maximally efficient use of launch vehicles.
 
-(2) What's the water cost needed to manufacture enough batteries to last overnight?
+(2) What's the water cost needed to manufacture enough batteries to last overnight? (22.1 kWh storage per kW continuous demand, replaced every 21 years 11 months)
 
 TODO: these two, notes follow, cite properly
 
