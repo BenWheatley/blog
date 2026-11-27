@@ -1,4 +1,4 @@
-<svg width="100%" viewBox="0 0 360 80" role="img" style="" xmlns="http://www.w3.org/2000/svg">
+<svg width="100%" viewBox="0 0 360 200" role="img" style="" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <pattern id="pv" x="0" y="0" width="5.5" height="5.5" patternUnits="userSpaceOnUse">
       <rect width="5.5" height="5.5" fill="#1a3f78"/>
@@ -8,36 +8,95 @@
       <line x1="2.75" y1="0" x2="2.75" y2="5.5" stroke="#0d2448" stroke-width="0.5"/>
     </pattern>
 
-<g id="satellite" viewBox="0 0 45 40">
-  <rect x="0" y="0" width="20" height="40" fill="url(#pv)" rx="1"/>
-  <rect x="20" y="17.5" width="5" height="5" rx="1" fill="#d3d1c7"/>
-  <rect x="25" y="0" width="20" height="40" fill="url(#pv)" rx="1"/>
+<g id="satellite-1" viewBox="0 0 22.5 20">
+  <rect x="0" y="0" width="10" height="20" fill="url(#pv)" rx="1"/>
+  <rect x="10" y="8.755" width="5" height="5" rx="1" fill="#d3d1c7"/>
+  <rect x="12.5" y="0" width="10" height="20" fill="url(#pv)" rx="1"/>
 </g>
+
+<g id="satellite-2" viewBox="0 0 75 30">
+  <rect x="0" y="0" width="35" height="30" fill="url(#pv)" rx="1"/>
+  <rect x="35" y="12.5" width="5" height="5" rx="1" fill="#d3d1c7"/>
+  <rect x="40" y="0" width="35" height="30" fill="url(#pv)" rx="1"/>
+</g>
+
+<marker id="end-cap"
+        markerWidth="2"
+        markerHeight="8"
+        refX="1"
+        refY="4"
+        orient="auto"
+        markerUnits="strokeWidth">
+  <line x1="1" y1="0.4" x2="1" y2="7.6" stroke="rgb(115, 114, 108)" stroke-width="1" />
+</marker>
 
 </defs>
 
+<g transform="translate(0, 0)">
   <text x="180" y="5" fill="var(--color-text-tertiary)" style="color:rgb(0, 0, 0);opacity:1;font-size:9px;font-weight:400;text-anchor:middle;dominant-baseline:hanging">Scale-accurate representation of a million 120 kW satellites evenly distributed in a single orbit</text>  
+  <line x1="5" y1="26" x2="325" y2="26" stroke="var(--color-text-tertiary)" stroke-width="1" stroke-dasharray="6 4" mask="url(#imagine-text-gaps-66pu45)" style="fill:rgb(0, 0, 0);stroke:rgb(115, 114, 108);color:rgb(0, 0, 0);stroke-width:1px;stroke-dasharray:6px, 4px;stroke-linejoin:miter;opacity:1;"/>
+  <text x="330" y="26" fill="var(--color-text-tertiary)" style="color:rgb(0, 0, 0);opacity:1;font-size:6px;font-weight:400;text-anchor:start;dominant-baseline:middle">Orbit</text>
+  
+<use href="#satellite-1" x="20" y="15"/>
+<use href="#satellite-1" x="60" y="15"/>
+<use href="#satellite-1" x="100" y="15"/>
+<use href="#satellite-1" x="140" y="15"/>
+<use href="#satellite-1" x="180" y="15"/>
+<use href="#satellite-1" x="220" y="15"/>
+<use href="#satellite-1" x="260" y="15"/>
+<use href="#satellite-1" x="300" y="15"/>
+  
+  <line x1="46" y1="15" x2="46" y2="35"
+      stroke="rgb(115, 114, 108)"
+      stroke-width="0.7"
+      marker-start="url(#end-cap)"
+      marker-end="url(#end-cap)" />
+
+  <text x="47" y="18" style="fill:rgb(61, 61, 58);stroke:none;color:rgb(0, 0, 0);opacity:1;font-size:6px;font-weight:400;text-anchor:left;dominant-baseline:hanging">20 m</text>
+  
+  <line x1="100" y1="40" x2="140" y2="40"
+      stroke="rgb(115, 114, 108)"
+      stroke-width="0.7"
+      marker-start="url(#end-cap)"
+      marker-end="url(#end-cap)" />
+
+  <text x="105" y="44" style="fill:rgb(61, 61, 58);stroke:none;color:rgb(0, 0, 0);opacity:1;font-size:6px;font-weight:400;text-anchor:left;dominant-baseline:hanging">40 m to 43 m</text>
+  
+    <text x="180" y="60" fill="var(--color-text-tertiary)" style="color:rgb(0, 0, 0);opacity:1;font-size:9px;font-weight:400;text-anchor:middle;dominant-baseline:middle">Yes, they really would be this closely spaced: Earth's circumference is 40 million meters</text>
+</g>
+
+<g transform="translate(0, 80)">
+  <text x="180" y="5" fill="var(--color-text-tertiary)" style="color:rgb(0, 0, 0);opacity:1;font-size:9px;font-weight:400;text-anchor:middle;dominant-baseline:hanging">And same for a million 210 kW Starmind satellites (as described Nov 2026)</text>  
   <line x1="5" y1="35" x2="325" y2="35" stroke="var(--color-text-tertiary)" stroke-width="1" stroke-dasharray="6 4" mask="url(#imagine-text-gaps-66pu45)" style="fill:rgb(0, 0, 0);stroke:rgb(115, 114, 108);color:rgb(0, 0, 0);stroke-width:1px;stroke-dasharray:6px, 4px;stroke-linejoin:miter;opacity:1;"/>
   <text x="330" y="35" fill="var(--color-text-tertiary)" style="color:rgb(0, 0, 0);opacity:1;font-size:6px;font-weight:400;text-anchor:start;dominant-baseline:middle">Orbit</text>
   
-<use href="#satellite" x="20" y="15"/>
-<use href="#satellite" x="100" y="15"/>
-<use href="#satellite" x="180" y="15"/>
-<use href="#satellite" x="260" y="15"/>
-  
-  <line x1="70" y1="15" x2="70" y2="55" style="stroke:rgb(115, 114, 108);color:rgb(0, 0, 0);stroke-width:0.7px;"/>
-  <line x1="67.5" y1="15" x2="72.5" y2="15" style="stroke:rgb(115, 114, 108);color:rgb(0, 0, 0);stroke-width:0.7px;"/>
-  <line x1="67.5" y1="55" x2="72.5" y2="55" style="stroke:rgb(115, 114, 108);color:rgb(0, 0, 0);stroke-width:0.7px;"/>
+<use href="#satellite-2" x="20" y="15"/>
+<use href="#satellite-2" x="60" y="50"/>
+<use href="#satellite-2" x="100" y="15"/>
+<use href="#satellite-2" x="140" y="50"/>
+<use href="#satellite-2" x="180" y="15"/>
+<use href="#satellite-2" x="220" y="50"/>
 
-  <text x="71" y="17" style="fill:rgb(61, 61, 58);stroke:none;color:rgb(0, 0, 0);opacity:1;font-size:6px;font-weight:400;text-anchor:left;dominant-baseline:hanging">20 m</text>
+<use href="#satellite-2" x="300" y="50"/>
   
-  
-  <line x1="100" y1="60" x2="100" y2="65" style="stroke:rgb(115, 114, 108);color:rgb(0, 0, 0);stroke-width:0.7px;"/>
-  <line x1="100" y1="62.5" x2="180" y2="62.5" style="stroke:rgb(115, 114, 108);color:rgb(0, 0, 0);stroke-width:0.7px;"/>
-  <line x1="180" y1="60" x2="180" y2="65" style="stroke:rgb(115, 114, 108);color:rgb(0, 0, 0);stroke-width:0.7px;"/>
+  <line x1="55" y1="50" x2="55" y2="80"
+      stroke="rgb(115, 114, 108)"
+      stroke-width="0.7"
+      marker-start="url(#end-cap)"
+      marker-end="url(#end-cap)" />
 
-  <text x="110" y="64" style="fill:rgb(61, 61, 58);stroke:none;color:rgb(0, 0, 0);opacity:1;font-size:6px;font-weight:400;text-anchor:left;dominant-baseline:hanging">40 m to 43 m</text>
+  <text x="53" y="55" style="fill:rgb(61, 61, 58);stroke:none;color:rgb(0, 0, 0);opacity:1;font-size:6px;font-weight:400;text-anchor:end;dominant-baseline:hanging">30 m</text>
   
-    <text x="180" y="75" fill="var(--color-text-tertiary)" style="color:rgb(0, 0, 0);opacity:1;font-size:9px;font-weight:400;text-anchor:middle;dominant-baseline:middle">Yes, they really would be this closely spaced: Earth's circumference is 40 million meters</text>
+  
+<line x1="60" y1="85" x2="135" y2="85"
+      stroke="rgb(115, 114, 108)"
+      stroke-width="0.7"
+      marker-start="url(#end-cap)"
+      marker-end="url(#end-cap)" />
+
+  <text x="90" y="90" style="fill:rgb(61, 61, 58);stroke:none;color:rgb(0, 0, 0);opacity:1;font-size:6px;font-weight:400;text-anchor:left;dominant-baseline:hanging">75 m</text>
+  
+    <text x="180" y="105" fill="var(--color-text-tertiary)" style="color:rgb(0, 0, 0);opacity:1;font-size:9px;font-weight:400;text-anchor:middle;dominant-baseline:middle">Yes, they really would need to be doubled-up (or portrait)</text>
+</g>
 
 </svg>

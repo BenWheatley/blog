@@ -1,16 +1,54 @@
-<svg width="100%" viewBox="1400 1400 600 500" role="img" style="" xmlns="http://www.w3.org/2000/svg">
+<svg width="100%" viewBox="1200 1200 1000 800" role="img" style="" xmlns="http://www.w3.org/2000/svg">
 
+  <defs>
+    <!-- Shared styling for legend labels -->
+    <style>
+      .legend-text {
+        fill: #000000;
+        font-weight: 400;
+        text-anchor: start;
+        dominant-baseline: middle;
+      }
+      .legend-line {
+        fill: none;
+        stroke: #000000;
+      }
+    </style>
+
+    <!-- Reusable square swatch (fill is left unset so <use> can override it) -->
+    <rect id="legend-swatch" width="25" height="25" rx="5" ry="5" />
+
+    <!-- Reusable diagonal line segment -->
+    <line id="legend-line" x1="0" y1="30" x2="25" y2="0" class="legend-line" />
+    
+    <!--atmosphere-->
+  <radialGradient id="cyan-atmosphere" gradientUnits="userSpaceOnUse" cx="6356" cy="6356" r="6456">
+    <!-- Solid cyan up to Earth's surface at r = 6356 (6356 / 6456 = 98.4511%) -->
+    <stop offset="0%" stop-color="cyan" stop-opacity="1" />
+    <stop offset="98.4511%" stop-color="cyan" stop-opacity="1" />
+    
+    <!-- Fades smoothly to transparent cyan at the Kármán line (r = 6456) -->
+    <stop offset="100%" stop-color="cyan" stop-opacity="0" />
+  </radialGradient>
+  </defs>
+    
+ <!--space-->
+ <rect x="0" y="0" width="6356" height="6356" fill="black" />
+
+ <!-- atmosphere with gradient -->
+ <circle cx="6356" cy="6356" r="6456" fill="url(#cyan-atmosphere)" />
+ 
  <!--earth-->
  <circle cx="6356" cy="6356" r="6356" style="stroke:none;fill:green;" />
  
  <!--Kármán-->
- <circle cx="6356" cy="6356" r="6456" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:6px, 4px;" />
+ <circle cx="6356" cy="6356" r="6456" style="fill:none;stroke:white;stroke-width:0.5px;stroke-dasharray:3px, 2px;" />
  
  <!--Decay-->
- <circle cx="6356" cy="6356" r="6656" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:12px, 12px;" />
+ <circle cx="6356" cy="6356" r="6656" style="fill:none;stroke:white;stroke-width:0.5px;stroke-dasharray:12px, 12px;" />
  
  <!--Van Allen-->
-<circle cx="6356" cy="6356" r="7006" style="stroke:cyan;fill:none;stroke-width:101px;"/>
+<circle cx="6356" cy="6356" r="7496" style="stroke:purple;fill:none;stroke-width:1000px;"/>
  
  <!--forbidden zone-->
  
@@ -120,27 +158,54 @@
  <circle cx="6356" cy="6356" r="6904" style="stroke:black;fill:none;stroke-width:0.1px;"/>
 
 
- <rect width="25" height="25" x="1700" y="1550" rx="5" ry="5" fill="green" />
- <text x="1730" y="1562.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Earth</text>
+
+ <g transform="translate(1680, 1420)">
+   <rect id="legend-background" x="-10" y="-15" width="360" height="200" rx="5" ry="5" fill="ivory" />
  
- <rect width="25" height="25" x="1700" y="1580" rx="5" ry="5" fill="red" />
- <text x="1730" y="1592.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Within 1 km of at least one satellite</text>
+  <!-- Van Allen -->
+  <g transform="translate(0, 0)">
+    <use href="#legend-swatch" fill="purple" />
+    <text x="30" y="12.5" class="legend-text">640 km, Van Allen radiation belts</text>
+  </g>
+  <!-- Orbital shell centrelines -->
+  <g transform="translate(0, 30)">
+    <use href="#legend-line" stroke-width="0.1" />
+    <text x="30" y="12.5" class="legend-text">Orbital shell centrelines</text>
+  </g>
+  <!-- Forbidden zone -->
+  <g transform="translate(0, 60)">
+    <use href="#legend-swatch" fill="red" />
+    <text x="30" y="12.5" class="legend-text">450-548 km, within 1 km of at least one satellite</text>
+  </g>
+  <!-- 300 km -->
+  <g transform="translate(0, 90)">
+    <use href="#legend-line" stroke-width="0.5" stroke-dasharray="12px 12px" />
+    <text x="30" y="12.5" class="legend-text">300 km, rapid orbital decay below this altitude</text>
+  </g>
+  <!-- Kármán line -->
+  <g transform="translate(0, 120)">
+    <use href="#legend-line" stroke-width="0.5" stroke-dasharray="3px 2px" />
+    <text x="30" y="12.5" class="legend-text">100 km, Kármán line</text>
+  </g>
+  <!-- Earth -->
+  <g transform="translate(0, 150)">
+    <use href="#legend-swatch" fill="green" />
+    <text x="30" y="12.5" class="legend-text">Earth</text>
+  </g>
+
+ </g>
+
  
- <line x1="1700" y1="1640" x2="1725" y2="1610" style="stroke:black;fill:none;stroke-width:0.1px;" />
- <text x="1730" y="1622.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Orbital shell centrelines</text>
+ <g transform="translate(1410, 1740)">
+   <rect id="legend-background" x="-15" y="-25" width="530" height="115" rx="5" ry="5" fill="ivory" />
  
- <line x1="1700" y1="1670" x2="1725" y2="1640" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:12px, 12px;" />
- <text x="1730" y="1652.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">300 km, rapid orbital decay below this altitude</text>
- 
- <line x1="1700" y1="1700" x2="1725" y2="1670" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:6px, 4px;" />
- <text x="1730" y="1682.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Kármán line</text>
- 
- <text x="1420" y="1730" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">
+ <text x="0" y="0" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">
  	<tspan>Union of exclusion zones for 1e6 satellites that each have 1km exclusion zones,</tspan>
- 	<tspan x="1420" dy="20">evenly spaced over 50 orbital shells from 450-548 km, sun-synchronous orbits.</tspan>
+ 	<tspan x="0" dy="20">evenly spaced over 50 orbital shells from 450-548 km, sun-synchronous orbits.</tspan>
  	
- 	<tspan x="1420" dy="40">The ISS orbit decays by roughly the shell separation (2km) each month,</tspan>
- 	<tspan x="1420" dy="20">and the 1σ daily in-track error is larger than the per-satellite exclusion zone.</tspan>
+ 	<tspan x="0" dy="40">The ISS orbit decays by roughly the shell separation (2km) each month,</tspan>
+ 	<tspan x="0" dy="20">and the 1σ daily in-track error is larger than the per-satellite exclusion zone.</tspan>
  </text>
+ </g>
  
 </svg>
