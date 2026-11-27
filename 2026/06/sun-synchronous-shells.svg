@@ -1,8 +1,16 @@
 <svg width="100%" viewBox="1400 1400 600 500" role="img" style="" xmlns="http://www.w3.org/2000/svg">
 
+ <!--earth-->
  <circle cx="6356" cy="6356" r="6356" style="stroke:none;fill:green;" />
  
+ <!--Kármán-->
  <circle cx="6356" cy="6356" r="6456" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:6px, 4px;" />
+ 
+ <!--Decay-->
+ <circle cx="6356" cy="6356" r="6656" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:12px, 12px;" />
+ 
+ <!--Van Allen-->
+<circle cx="6356" cy="6356" r="7006" style="stroke:cyan;fill:none;stroke-width:101px;"/>
  
  <!--forbidden zone-->
  
@@ -121,10 +129,13 @@
  <line x1="1700" y1="1640" x2="1725" y2="1610" style="stroke:black;fill:none;stroke-width:0.1px;" />
  <text x="1730" y="1622.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Orbital shell centrelines</text>
  
- <line x1="1700" y1="1670" x2="1725" y2="1640" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:6px, 4px;" />
- <text x="1730" y="1652.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Kármán line</text>
+ <line x1="1700" y1="1670" x2="1725" y2="1640" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:12px, 12px;" />
+ <text x="1730" y="1652.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">300 km, rapid orbital decay below this altitude</text>
  
- <text x="1420" y="1700" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">
+ <line x1="1700" y1="1700" x2="1725" y2="1670" style="fill:none;stroke:black;stroke-width:0.5px;stroke-dasharray:6px, 4px;" />
+ <text x="1730" y="1682.5" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">Kármán line</text>
+ 
+ <text x="1420" y="1730" style="color:rgb(0, 0, 0);opacity:1;font-weight:400;text-anchor:left;dominant-baseline:middle">
  	<tspan>Union of exclusion zones for 1e6 satellites that each have 1km exclusion zones,</tspan>
  	<tspan x="1420" dy="20">evenly spaced over 50 orbital shells from 450-548 km, sun-synchronous orbits.</tspan>
  	

@@ -1,0 +1,28 @@
+Bad news first, because the good news doesn't make sense without it: this is impossible to  calculate ahead of time. How much water is embedded in a launch due to the construction of the rocket depends on both how many flights the rocket lasts, and also on the power source used for making and forming the steel. Likewise, the embedded water cost in the energy used to make batteries depends on the power source of the battery factory.
+
+The good news is, at the assumed power-to-mass rate of 120 kW / 1200 kg, we can separate out the energy cost of both "make steel" and "make battery", as they happen to be very close: Starship costs 3.8 GWh of LOX production per 10 MW (100 metric tons, one launch) launched, 380 kWh/kW; and thanks to Hungarian reporting laws there's information about the energy requirements to make batteries:
+
+<figure>
+<table>
+<thead><tr>
+<th> </th><th> </th><th>CATL</th><th>Samsung</th><th>SK Innovation </th></tr></thead>
+<tbody>
+<tr><td>Capacity</td><td>GWh/year</td><td>40</td><td>26</td><td>30</td></tr>
+<tr><td>Natural gas consumption</td><td>m<sup>3</sup>/year</td><td>90,000,000</td><td>25,926,560</td><td>93,590,640</td></tr>
+<tr><td>Electricity use</td><td>GWh/year</td><td>533</td><td>497</td><td>N/A</td></tr>
+<tr><td>Energy consumption</td><td>kWh/kWh<sub>prod</sub></td><td>34.6</td><td>28.3</td><td>29.4 *</td></tr>
+<tr><td>Local CO<sub>2</sub> emission</td><td>ton/year</td><td>181,655</td><td>56,007</td><td>182,162</td></tr>
+<tr><td>Global CO<sub>2</sub> emission</td><td>ton/year</td><td>437,860</td><td>259,628</td><td>N/A</td></tr>
+<tr><td>Global CO<sub>2</sub> emission</td><td>kg/kWh</td><td>10.95</td><td>9.92</td><td>N/A</td></tr>
+<tr><td>Water consumption</td><td>L/kWh</td><td>27.9</td><td>55.7</td><td>67.0</td></tr>
+<tr><td>WSF</td><td>L/kWh</td><td>32.4</td><td>64.8</td><td>78.0</td></tr>
+<tr><td>NMP use</td><td>ton/year</td><td>2000 **</td><td>14,477</td><td>13,150</td></tr>
+<tr><td>NMP use</td><td>kg/kWh</td><td> </td><td>0.557</td><td>0.506</td></tr></tbody>
+<tfoot><tr><td>* Calculation from natural gas consumption only. ** NMP is recovered within the factory.</td></tr></tfoot>
+</table>
+<figcaption>
+<div>The environmental impacts of three battery factories in Hungary (WSF stands for water scarcity footprint). Data from table 1 of <citation=''><a href="https://www.mdpi.com/2076-3298/12/1/24">Kuki, Á.; Lakatos, C.; Nagy, L.; Nagy, T.; Kéki, S. Energy Use and Environmental Impact of Three Lithium-Ion Battery Factories with a Total Annual Capacity of 100 GWh. Environments 2025, 12, 24. https://doi.org/10.3390/environments12010024</a></citation></div>
+</figcaption>
+</figure>
+
+Caveat: n=3, even if they weren't all in the same regulatory environment, is never going to be amazing, but this is still well under 1/10th the energy cost, so for as long as energy has a significant associated water cost, going to space is harder on limited water resources.

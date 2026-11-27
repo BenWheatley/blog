@@ -162,13 +162,14 @@ Even if the per-satellite mass is extraordinarily low, the 1200 kg stated previo
 
 There's a lot of people out there with axes to grind about AI who use bad maths to overestimate how much water each chat with an LLM actually uses. However, it doesn't matter: As we've just shown the cooling power of a zero-water radiator (for space) is improved by putting it on the ground, and that per unit of energy PV in space is no better than PV on the ground (because it lasts longer on the ground by the same proportion it makes the energy faster in space), there are only two real questions:
 
-(1) How much water is used by actually launching to space, both from <a href="https://www.nasa.gov/humans-in-space/water-deluge-test-a-success-at-launch-pad-39b/">deluge systems use</a> and from making or reusing a rocket and its fuel? And this is every 5 years, again assuming 1200 kg per 120 kW satellite and maximally efficient use of launch vehicles.
+<ol><li>How much water is used by actually launching to space, both from <a href="https://www.nasa.gov/humans-in-space/water-deluge-test-a-success-at-launch-pad-39b/">deluge systems use</a> and from making or reusing a rocket and its fuel? And this is every 5 years, again assuming 1200 kg per 120 kW satellite and maximally efficient use of launch vehicles.</li>
 
-(2) What's the water cost needed to manufacture enough batteries to last overnight? (22.1 kWh storage per kW continuous demand, replaced every 21 years 11 months)
+<li>What's the water cost needed to manufacture enough batteries to last overnight? (22.1 kWh storage per kW continuous demand, replaced every 21 years 11 months)</li>
+</ol>
 
-TODO: these two, notes follow, cite properly
+There is both good and bad news on the "being careful with maths" front.
 
-Batteries can be made at a water cost of 28 L per kWh: https://www.mdpi.com/2076-3298/12/1/24
+TODO: see water-battery-comp.draft.html
 
 <h2>Ground side</h2>
 
@@ -193,7 +194,8 @@ TODO: https://arxiv.org/pdf/2306.06657
 
 TODO: iframe for webgl simulation
 
-CO2: total of all the industry for manufacturing as well as the rocket fuel, is estimated to be around 10 megatons/year. While not great, it's small compared to the current global total of ~40,000 megatons/year. TODO: find better citation and/or show working to derive
+CO2: total of all the industry for manufacturing as well as the rocket fuel, is estimated to be around 10 megatons/year. While not great, it's small compared to the current global total of ~40,000 megatons/year. 
+: find better citation and/or show working to derive
 
 Ozone damaging stuff: present, but probably not enough to be a big deal. With emphasis on "probably", as unfortunately it is unclear specifically because it depends exactly what the burned up metalic debris ends up doing.
 
@@ -373,11 +375,9 @@ At these densities, putting them in different orbits at the same altitudes is st
 <li><strong>If nothing perturbs the orbits</strong>, then gap would move at exactly the same rate… <strong>but things do perturbs the orbits, so they generally won't hit that gap</strong></li>
 </ul>
 
-TODO: consider what happens with putting multiple satellites through the same hole and then this: https://math.stackexchange.com/questions/270937/how-can-you-construct-as-many-intersections-as-possible-with-n-lines#270942 
+This is not a statment about how many will physically fit (you can have a whole train of satellites passing through a gap in a ring), just that it makes collisions more likely: if you do that (and they're all in the same shell) the extreme limit ends up being each of the data center satellites now has to perform collision avoidance manoeuvres against <em>n-1 of the million other satellites</em> rather than just the much smaller n-1 number of all the other ten thousand or so non-data center satellites.
 
-And that's just if you move <em>one</em> satellite to any other orbit. If you try to move most of them, now each of the data center satellites now has to perform collision avoidance manoeuvres on <em>almost all other one million data center satellites</em> rather than just the much smaller number of all the other ten thousand or so non-data center satellites.
-
-But "much, much worse" is vague, nobody who loves the vision is going to care about vague statements like that, so let me demonstrate with specifics:
+But I'm getting ahead of myself:
 
 <h4>Continuously manoeuvre to keep the un-perturbed orbit</h4>
 
