@@ -274,6 +274,9 @@ def process_footnotes(content, source_path='<unknown>'):
     return content
 
 
+# Matches an explicit draft marker. Draft documents are excluded from publication.
+_DRAFT_TAG_RE = re.compile(r'<draft\s*/>', re.IGNORECASE)
+
 # Matches a self-closing <auto .../> tag and captures the flags attribute value.
 _AUTO_TAG_RE = re.compile(
     r'<auto\s+flags=["\']([^"\']*)["\'\s]*/?>',
@@ -578,6 +581,8 @@ def main(template_path, output_dir, no_warn=False, verbose=False, force_update=F
     if verbose:
         print(f"{'-' * 80}\nBegin output\n{'-' * 80}")
 
+    drafts = []
+
     # Iterate through content files
     for subdir, _, files in os.walk(output_dir):
         for file in files:
@@ -591,6 +596,17 @@ def main(template_path, output_dir, no_warn=False, verbose=False, force_update=F
                 # Read and process content
                 with open(content_file_path, 'r') as content_file:
                     raw_content = content_file.read()
+
+                # Draft documents are not processed or published. Remove any
+                # previously generated HTML so the index rebuild cannot include it.
+                if _DRAFT_TAG_RE.search(raw_content):
+                    drafts.append(content_file_path)
+                    html_output_path = os.path.join(
+                        output_dir, year_str, month_str, f"{file_base_name}.html"
+                    )
+                    if os.path.isfile(html_output_path):
+                        os.remove(html_output_path)
+                    continue
 
                 processed_content = raw_content
                 processed_content = process_citations(processed_content, source_path=content_file_path)
@@ -621,6 +637,22 @@ def main(template_path, output_dir, no_warn=False, verbose=False, force_update=F
                             raise
                     with open(html_output_path, 'w') as html_file:
                         html_file.write(result)
+
+    if drafts:
+        print("Draft documents excluded from publication:")
+        for path in drafts:
+            print(f"  - {path}")
+
+        print("The following operations were skipped for these documents:")
+        print("  - Citation processing")
+        print("  - Footnote processing")
+        print("  - Table-of-contents generation")
+        print("  - Automatic markup processing (<auto />)")
+        print("  - HTML template injection")
+        print("  - HTML file generation or updating")
+        print("  - Publication in index.md and index.html")
+        print("  - Publication in categories.md and categories.html")
+        print("  - Publication in tags.md and tags.html")
 
 
 if __name__ == "__main__":

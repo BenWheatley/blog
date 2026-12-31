@@ -54,7 +54,11 @@ def main():
 				with open(path, 'r') as f:
 					content = f.read()
 					date_match = re.search(r'(\d{4}/\d{2}/\d{2})', path)
-					title_match = re.search(r'<h1>(.+?)</h1>', content)
+					title_match = re.search(
+						r'<h1\b[^>]*>(.*?)</h1>',
+						content,
+						re.DOTALL | re.IGNORECASE
+					)
 					
 					if date_match and title_match:
 						date = date_match.group(1)
