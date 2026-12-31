@@ -99,7 +99,11 @@ def main():
 					filename = date_match.group(3)
 
 					# Extract title from h1 tag
-					title_match = re.search(r'<h1>(.+?)</h1>', content)
+					title_match = re.search(
+						r'<h1\b[^>]*>(.*?)</h1>',
+						content,
+						re.DOTALL | re.IGNORECASE
+					)
 					if not title_match:
 						continue
 
