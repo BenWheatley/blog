@@ -1,6 +1,10 @@
 
 ## 2026
 
+### December
+
+* [31 - Strange New Worlds, Season 4: Boldly Going Where We've All Been Before](2026/12/31-18.10.53.html)
+
 ### January
 
 * [04 - Claude Code do's and don't's](2026/01/04-14.32.59.html)

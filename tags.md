@@ -499,6 +499,7 @@
 
 ### holodeck
 
+* [Strange New Worlds, Season 4: Boldly Going Where We've All Been Before (2026/12/31)](2026/12/31-18.10.53.html)
 * [Headcannon (2018/06/27)](2018/06/27-14.38.35.html)
 
 ### hyperinflation
@@ -726,6 +727,7 @@
 * [Food-based coding metaphors (2024/07/13)](2024/07/13-17.10.31.html)
 * [One AI to Rule Them All / One AI to Bind Them / One AI to Bring Them All / And in the Algorithm Bind Them (2024/12/16)](2024/12/16-17.47.07.html)
 * [Claude Code do's and don't's (2026/01/04)](2026/01/04-14.32.59.html)
+* [Strange New Worlds, Season 4: Boldly Going Where We've All Been Before (2026/12/31)](2026/12/31-18.10.53.html)
 * [Mistakes (2020/05/31)](2020/05/31-20.56.15.html)
 
 ### outside context problem
@@ -934,6 +936,7 @@
 
 * [Head cannon: Wallace &amp; Grommit (2023/02/20)](2023/02/20-19.25.29.html)
 * [Megastructures (2017/01/03)](2017/01/03-14.50.50.html)
+* [Strange New Worlds, Season 4: Boldly Going Where We've All Been Before (2026/12/31)](2026/12/31-18.10.53.html)
 * [Sapiens Plurum contest entry (2019/07/30)](2019/07/30-16.27.32.html)
 * [Sufficient technology (2020/03/06)](2020/03/06-09.03.06.html)
 * [Trek head-cannon (2020/06/27)](2020/06/27-22.51.46.html)
@@ -994,6 +997,7 @@
 
 ### Star Trek
 
+* [Strange New Worlds, Season 4: Boldly Going Where We've All Been Before (2026/12/31)](2026/12/31-18.10.53.html)
 * [Trek head-cannon (2020/06/27)](2020/06/27-22.51.46.html)
 * [Headcannon (2018/06/27)](2018/06/27-14.38.35.html)
 
@@ -1162,6 +1166,7 @@
 
 ### writing
 
+* [Strange New Worlds, Season 4: Boldly Going Where We've All Been Before (2026/12/31)](2026/12/31-18.10.53.html)
 * [SciFi: The unexpected problems with gravity (2021/07/17)](2021/07/17-12.04.34.html)
 
 ### x-risk
