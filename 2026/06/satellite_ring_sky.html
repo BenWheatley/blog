@@ -26,11 +26,11 @@
     display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto;}
   button.iconbtn:hover{border-color:var(--accent2);color:var(--ink);}
 
-  #title{top:16px;left:16px;max-width:340px;}
+  #title{top:16px;left:16px;max-width:300px;}
   #title h1{font-size:14px;letter-spacing:.04em;color:var(--accent);
     font-weight:600;text-transform:uppercase;}
   #title p{margin:0 0 8px 0;color:var(--dim);font-size:11.5px;}
-  #modelInfo{max-height:110px;overflow-y:auto;color:var(--dim);font-size:11px;
+  #modelInfo{max-height:200px;overflow-y:auto;color:var(--dim);font-size:11px;
     padding-right:4px;border-top:1px solid var(--line);padding-top:8px;}
   #modelInfo b{color:var(--ink);}
   #modelInfo::-webkit-scrollbar{width:6px;}
@@ -47,7 +47,7 @@
   .row.stacked{flex-direction:column;align-items:stretch;gap:4px;}
   .row.stacked input[type=datetime-local]{
     background:#0007; border:1px solid var(--line); color:var(--ink); border-radius:6px;
-    padding:3px 6px; font:inherit; width:100%;}
+    padding:3px 6px; font:inherit; width:100%; box-sizing:border-box;}
   .inline-field{display:inline-flex;align-items:center;gap:6px;}
   .inline-field #fovValue{color:var(--dim);font-size:11px;min-width:32px;text-align:right;font-variant-numeric:tabular-nums;}
   select#presetMenu{width:100%;}
@@ -64,12 +64,16 @@
   .playbar button.active{border-color:var(--accent);color:var(--accent);}
   #controls .help{margin-top:4px;color:var(--dim);font-size:10.5px;border-top:1px solid var(--line);padding-top:8px;}
 
-  #readout{bottom:16px;left:16px;width:400px;max-height:45vh;overflow-y:auto;}
+  #readout{bottom:16px;left:16px;width:300px;max-height:45vh;overflow-y:auto;}
+  details{margin-top:6px;}
+  summary{cursor:pointer;color:var(--dim);font-size:11px;letter-spacing:.04em;user-select:none;}
+  summary:hover{color:var(--ink);}
+  details[open]>summary{margin-bottom:2px;color:var(--ink);}
   #readout h2{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;}
   #readout .grid{display:grid;grid-template-columns:auto auto;grid-column-gap:10px;grid-row-gap:2px;}
   #readout .grid .k{color:var(--dim);}
   #readout .grid .v{text-align:right;font-variant-numeric:tabular-nums;}
-  #readout .big{font-size:20px;color:var(--accent);margin-top:6px;font-weight:700;}
+  #readout .big{font-size:15px;color:var(--accent);margin-top:6px;font-weight:700;}
   #readout .small{color:var(--dim);font-size:10.5px;margin-top:2px;}
 </style>
 </head>
@@ -82,22 +86,27 @@
     <button class="iconbtn" data-panel="title" title="Minimise">▲</button>
   </div>
   <div class="panel-body">
-    <p>Ground-level sky view of a hypothetical 1,000,000-satellite mega-constellation:
-    50 sun-synchronous terminator shells, 450–548&nbsp;km altitude, 20,000 sats/shell,
-    each a scaled-up Starlink (120&nbsp;kW class or 210&nbsp;kW Starmind — selectable) — plus the 1000 brightest real stars and
-    the naked-eye planets, computed from actual catalogue/ephemeris data.</p>
+    <p>1,000,000 sun-synchronous terminator satellites, seen from the ground.</p>
+    <details><summary>About</summary>
     <div id="modelInfo">
       <b>Ring model:</b> all 50 shells are terminator/sun-sync ⇒ every orbital plane
       contains Earth's centre with its normal pointing at the Sun, so the constellation
       collapses to one flat annulus (6821–6919&nbsp;km radius) in the terminator plane — like
       a Saturn ring around Earth. Per-pixel satellite count = local surface density ×
       (pixel footprint area on that plane, foreshortened by 1/cosθ).<br><br>
+      <b>Radiometry:</b> everything is in true W/m²/sr (no fudge factors); luminance = 93.7&nbsp;lm/W × Y.
+      Exposure is eye-adapted: the scene's geometric-mean luminance is metered on the GPU and the Exposure
+      slider is a ± stops offset from that (0&nbsp;EV = what a human would see). Sky is single-scattering
+      Rayleigh + Mie + ozone; no multiple scattering, so deep twilight is too dark.<br><br>
+      <b>Satellite phase law:</b> default is the measured curve for unmitigated Starlinks (Mallama &amp; Cole 2022),
+      anchored face-on from the 5.08&nbsp;mag Mini mean; alternative is a flat sun-locked panel with an adjustable back-face ratio.<br><br>
       <b>Stars:</b> 1000 brightest entries from the d3-celestial bright-star catalogue,
       coloured from each star's real B–V index.<br><br>
       <b>Planets:</b> Mercury–Uranus from Standish/JPL low-precision Keplerian elements
       with phase-angle-corrected apparent magnitude. Both project through the same camera
       transform as the ray-traced sky.
     </div>
+    </details>
   </div>
 </div>
 
@@ -112,27 +121,19 @@
         <option value="here">Here and now</option>
         <option value="davis">Davis, CA, 2026/12/21, dusk</option>
         <option value="nairobi">Nairobi, 2026/09/21, 18:29</option>
+        <optgroup label="Worst cases">
+          <option value="worstEqSunset">Equator, equinox sunset (ring overhead)</option>
+          <option value="worstEqNaut">Equator, equinox, Sun 12° down</option>
+          <option value="worstMid60">60°N, midsummer midnight</option>
+          <option value="worstMid52">52°N, midsummer midnight</option>
+        </optgroup>
       </select></div>
     <div class="row stacked"><label>Date &amp; time (UTC)</label>
       <input id="dtLocal" type="datetime-local" step="1"></div>
-    <div class="row"><label>Latitude °N</label><input id="lat" type="number" step="0.0001" value="38.5449"></div>
-    <div class="row"><label>Longitude °E</label><input id="lon" type="number" step="0.0001" value="-121.7405"></div>
-    <div class="row"><label>Exposure</label><input id="exposure" type="range" min="-4" max="2" step="0.01" value="-1"></div>
     <div class="row"><label>Field of view</label><span class="inline-field">
         <input id="fov" type="range" min="30" max="140" step="1" value="100">
         <span id="fovValue">100°</span>
       </span></div>
-    <div class="help" style="margin-top:2px;padding-top:6px;">Constellation</div>
-    <div class="row"><label>Total satellites</label><input id="totalSats" type="number" min="1" step="1000" value="1000000"></div>
-    <div class="row"><label>Orbital shells</label><input id="numShells" type="number" min="1" max="128" step="1" value="50"></div>
-    <div class="row"><select id="satType" style="width:100%" title="Satellite type (sets PV power)">
-        <option value="v2">120 kW (20 m × 20 m)</option>
-        <option value="starmind">Starmind, 210 kW (75 m × 30 m)</option>
-        <option value="custom" disabled>Custom PV power</option>
-      </select></div>
-    <div class="row"><label>PV power / sat (kW)</label><input id="pvKw" type="number" min="0.1" step="1" value="120"></div>
-    <div class="row"><label>Sats per glint</label><input id="clumpSize" type="number" min="1" step="1" value="20"></div>
-    <div class="help" style="margin-top:2px;">At real density (~10-25+ satellites/pixel in the bright band) individual satellites are sub-pixel — grouping them into glints of this size is what makes motion visible; brightness stays statistically correct either way.</div>
     <div class="row playbar">
       <div class="playbar-left">
         <button id="btnPlay1x" title="Play (1×)">▶</button>
@@ -141,19 +142,44 @@
       </div>
       <button class="iconbtn" id="btnCopyLink" title="Copy shareable link" style="width:32px;height:28px;font-size:14px;">🔗</button>
     </div>
-    <div class="help">Drag mouse to look around · scroll to zoom.</div>
+    <details><summary>Location</summary>
+      <div class="row"><label>Latitude °N</label><input id="lat" type="number" step="0.0001" value="38.5449"></div>
+      <div class="row"><label>Longitude °E</label><input id="lon" type="number" step="0.0001" value="-121.7405"></div>
+    </details>
+    <details><summary>Constellation</summary>
+      <div class="row"><select id="satType" style="width:100%" title="Satellite type (sets PV power)">
+          <option value="v2">120 kW (20 m × 20 m)</option>
+          <option value="starmind">Starmind, 210 kW (75 m × 30 m)</option>
+          <option value="custom" disabled>Custom PV power</option>
+        </select></div>
+      <div class="row"><label>PV power (kW)</label><input id="pvKw" type="number" min="0.1" step="1" value="120"></div>
+      <div class="row"><label>Satellites</label><input id="totalSats" type="number" min="1" step="1000" value="1000000"></div>
+      <div class="row"><label>Shells</label><input id="numShells" type="number" min="1" max="128" step="1" value="50"></div>
+      <div class="row"><label title="Display grouping: satellites per visible glint (sub-pixel at real density; brightness is unaffected)">Sats per glint</label><input id="clumpSize" type="number" min="1" step="1" value="20"></div>
+      <div class="row"><select id="phaseLaw" style="width:100%" title="Brightness vs Sun–satellite–observer angle">
+          <option value="measured">Phase law: measured Starlink</option>
+          <option value="flat">Phase law: flat two-sided panel</option>
+        </select></div>
+      <div class="row"><label title="Flat-panel law only: back-face reflectance relative to the front face">Back-face ratio</label><input id="backFace" type="number" min="0" step="0.05" value="0.26"></div>
+    </details>
+    <details><summary>Display</summary>
+      <div class="row"><label title="Stops relative to the eye-adapted exposure (0 = what a human would see)">Exposure (EV)</label><input id="exposure" type="range" min="-6" max="6" step="0.01" value="0"></div>
+    </details>
   </div>
 </div>
 
 <div class="hud panel" id="readout">
   <div class="panel-head">
-    <h2>Live radiometry (computed on CPU, mirrors GPU shader math)</h2>
+    <h2>Readout</h2>
     <button class="iconbtn" data-panel="readout" title="Minimise">▲</button>
   </div>
   <div class="panel-body">
-    <div class="grid" id="grid"></div>
     <div class="big" id="bigCount">—</div>
-    <div class="small" id="bigCountSub"></div>
+    <div class="small" id="brief"></div>
+    <details><summary>Details</summary>
+      <div class="small" id="bigCountSub"></div>
+      <div class="grid" id="grid"></div>
+    </details>
   </div>
 </div>
 
@@ -174,7 +200,10 @@ uniform vec3  uSunDir;    // world ENU, unit vector, observer-local (~ same as g
 uniform vec3  uMoonDir;
 uniform float uMoonAngRad;   // radians
 uniform float uMoonIllum;    // 0..1 phase illuminated fraction (for brightness scaling)
-uniform float uExposure;
+uniform float uExposure;     // display exposure, 1/(cd/m^2): argument of the tonemap is luminance[cd/m^2]*uExposure
+uniform float uMeter;        // 1.0 = write packed log2-luminance (eye-adaptation meter pass) instead of display colour
+uniform float uPhaseMode;    // 0 = measured Starlink phase curve, 1 = flat two-sided panel
+uniform float uBackFace;     // flat mode only: back-face / front-face reflectance ratio
 
 // ---- constellation / ring physics (all precomputed on CPU, see JS) ----
 uniform float uRearth;      // km
@@ -189,6 +218,13 @@ uniform float uSatsPerShellF; // satellites per shell (float, may be non-integer
 uniform float uClumpSize;     // satellites grouped per visual glint (see ditherSatelliteCount)
 
 #define PI 3.14159265359
+// Radiometric convention: every colour in this shader is a per-channel
+// BROADBAND radiance in W/m^2/sr (white sunlight has R=G=B=L). Luminance in
+// cd/m^2 = 93.7 lm/W * (0.2126R+0.7152G+0.0722B); 93.7 lm/W is the luminous
+// efficacy of extraterrestrial sunlight (127.5 klx / 1361 W/m^2).
+#define LUMEN_PER_W 93.7
+const vec3 LUMA = vec3(0.2126,0.7152,0.0722);
+const float AIRGLOW_W = 2.9e-6; // W/m^2/sr = 2.7e-4 cd/m^2 (~21.5 V mag/arcsec^2 dark-site airglow floor)
 
 // ---------------- camera ray ----------------
 vec3 getRayDir(vec2 uv){
@@ -304,6 +340,10 @@ const float ATMO_R = 6471.0; // km, top of atmosphere (100km above surface)
 const float PLANET_R = 6371.0;
 const vec3  betaR = vec3(5.5e-3, 13.0e-3, 22.4e-3); // per km (converted from 1/m *1e3)
 const float betaMbase = 21e-3; // per km
+// Ozone (Chappuis band) absorption, per km: (0.650, 1.881, 0.085)e-6 /m (Hillaire 2020 / Bruneton). Layer: tent profile peaking at 25 km, half-width 15 km.
+// Without it the twilight zenith is grey instead of blue.
+const vec3 betaO = vec3(6.5e-4, 1.881e-3, 8.5e-5);
+float ozoneDensity(float h){ return max(0.0, 1.0-abs(h-25.0)/15.0); }
 const float Hr = 8.0;   // km
 const float Hm = 1.2;   // km
 const float MIE_G = 0.76;
@@ -324,7 +364,7 @@ vec3 atmosphere(vec3 ro, vec3 rd, vec3 sunDir, float sunIntensity){
   float segLen = (tmax-tmin)/float(PRIMARY_STEPS);
   float tCur = tmin;
   vec3 sumR = vec3(0.0), sumM = vec3(0.0);
-  float odR=0.0, odM=0.0;
+  float odR=0.0, odM=0.0, odO=0.0;
   float mu = dot(rd, sunDir);
   float phaseR = 3.0/(16.0*PI)*(1.0+mu*mu);
   float g2=MIE_G*MIE_G;
@@ -336,12 +376,12 @@ vec3 atmosphere(vec3 ro, vec3 rd, vec3 sunDir, float sunIntensity){
     h = max(h,0.0);
     float hr = exp(-h/Hr)*segLen;
     float hm = exp(-h/Hm)*segLen;
-    odR += hr; odM += hm;
+    odR += hr; odM += hm; odO += ozoneDensity(h)*segLen;
 
     // secondary ray toward sun
     vec2 tl = raySphere(pos, sunDir, planetC, ATMO_R);
     float lSeg = tl.y/float(LIGHT_STEPS);
-    float odRl=0.0, odMl=0.0;
+    float odRl=0.0, odMl=0.0, odOl=0.0;
     bool blocked=false;
     if(dot(sunDir, normalize(pos-planetC))<-0.05 && raySphere(pos,sunDir,planetC,PLANET_R).x>0.0){
       blocked=true;
@@ -353,9 +393,10 @@ vec3 atmosphere(vec3 ro, vec3 rd, vec3 sunDir, float sunIntensity){
         float hl = max(length(posl-planetC)-PLANET_R,0.0);
         odRl += exp(-hl/Hr)*lSeg;
         odMl += exp(-hl/Hm)*lSeg;
+        odOl += ozoneDensity(hl)*lSeg;
         tlc += lSeg;
       }
-      vec3 tau = betaR*(odR+odRl) + betaMbase*1.11*(odM+odMl);
+      vec3 tau = betaR*(odR+odRl) + betaMbase*1.11*(odM+odMl) + betaO*(odO+odOl);
       vec3 atten = exp(-tau);
       sumR += hr*atten;
       sumM += hm*atten;
@@ -366,12 +407,40 @@ vec3 atmosphere(vec3 ro, vec3 rd, vec3 sunDir, float sunIntensity){
   return col;
 }
 
-// crude night-side / stars-less base so ground scenes aren't pure black
-vec3 groundColor(vec3 rd, vec3 sunDir){
-  float up = clamp(dot(sunDir, vec3(0.0,0.0,1.0))*3.0+0.15, 0.0, 1.0);
-  vec3 dry = vec3(0.10,0.09,0.07);
-  vec3 lit = dry * (0.05+0.6*up);
-  return lit;
+// Extinction (RGB transmittance) along a ray from the observer up to space.
+vec3 transmittance(vec3 ro, vec3 rd){
+  vec3 planetC = vec3(0.0,0.0,-PLANET_R);
+  vec2 t = raySphere(ro, rd, planetC, ATMO_R);
+  if(t.y<0.0) return vec3(1.0);
+  float tmin = max(t.x,0.0), tmax = t.y;
+  float seg = (tmax-tmin)/24.0;
+  float odR=0.0, odM=0.0, odO=0.0;
+  for(int i=0;i<24;i++){
+    vec3 pos = ro + rd*(tmin+seg*(float(i)+0.5));
+    float h = max(length(pos-planetC)-PLANET_R,0.0);
+    odR += exp(-h/Hr)*seg; odM += exp(-h/Hm)*seg; odO += ozoneDensity(h)*seg;
+  }
+  return exp(-(betaR*odR + betaMbase*1.11*odM + betaO*odO));
+}
+
+// Brightness of a satellite relative to face-on (alpha=0) for the chosen law.
+// Mode 0 = Mallama & Cole 2022 (arXiv:2111.09735) unified quadratic for
+// unmitigated ("Original") Starlinks: m(1000 km) = 3.646 + 0.05293a - 0.0002857a^2, a in degrees.
+float panelGain(float alpha){
+  float c = cos(alpha);
+  if(uPhaseMode>0.5) return c>=0.0 ? c : -c*uBackFace;
+  float deg = degrees(alpha);
+  float m = 3.646 + 0.05293*deg - 0.0002857*deg*deg;
+  return pow(10.0, -0.4*(m-3.646));
+}
+
+// Ground: Lambertian albedo lit by direct sun + skylight (pi * zenith sky radiance).
+vec3 groundColor(vec3 ro, vec3 sunDir){
+  float sunUp = sunDir.z;
+  vec3 eSun = sunUp>0.0 ? uSolarConst*sunUp*transmittance(ro, sunDir) : vec3(0.0);
+  vec3 eSky = PI*atmosphere(ro, vec3(0.0,0.0,1.0), sunDir, uSolarConst);
+  vec3 albedo = vec3(0.17,0.15,0.11);
+  return albedo*(eSun+eSky)/PI + vec3(AIRGLOW_W)*0.1;
 }
 
 void main(){
@@ -381,16 +450,17 @@ void main(){
 
   vec3 planetC = vec3(0.0,0.0,-uRearth);
   float sunUp = dot(uSunDir, vec3(0,0,1));
-  float sunIntensity = uSolarConst; // W/m^2 physical units, unnormalized -> tonemapped later
+  float sunIntensity = uSolarConst; // W/m^2, true units throughout (no fudge factors)
 
   vec3 color = vec3(0.0);
 
   bool hitGround = rd.z < 0.0; // looking below local horizon
   if(hitGround){
-    color += groundColor(rd, uSunDir);
+    color += groundColor(ro, uSunDir);
   } else {
     // --- sky (Rayleigh+Mie) ---
-    color += atmosphere(ro, rd, uSunDir, sunIntensity*0.02); // *scale: see comment in JS re: units
+    color += atmosphere(ro, rd, uSunDir, sunIntensity) + vec3(AIRGLOW_W);
+    vec3 tViewRay = transmittance(ro, rd); // atmospheric extinction towards space along this ray
 
     // --- sun disc ---
     float sunAngRad = 0.004675; // ~0.268 deg
@@ -400,9 +470,9 @@ void main(){
       float d = acos(clamp(cosSun,-1.0,1.0))/sunAngRad;
       float limb = sqrt(clamp(1.0-d*d,0.0,1.0));
       float disc = smoothstep(1.05,0.95,d);
-      // extinguish sun disc realistically near horizon via same optical depth used for sky (approx by height)
-      float horizAtten = smoothstep(-0.02,0.05,sunUp)*0.85+0.15;
-      color += vec3(1.0,0.96,0.9)* (sunIntensity*0.9*disc*(0.5+0.5*limb)) * horizAtten;
+      // true disc radiance: irradiance / solid angle (pi*r^2), limb-darkening normalised to mean 1 (mean of 0.5+0.5*sqrt(1-d^2) over a disc is 5/6)
+      float sunRadiance = sunIntensity/(PI*sunAngRad*sunAngRad);
+      color += sunRadiance*disc*(0.5+0.5*limb)*(6.0/5.0)*tViewRay;
     }
 
     // --- moon disc ---
@@ -429,9 +499,9 @@ void main(){
           // point along for the near (visible) hemisphere.
           vec3 nrm = normalize(e1*offs.x + e2*offs.y - uMoonDir*sqrt(max(1.0-r2,0.0)));
           float ndl = max(dot(nrm,uSunDir),0.0);
-          float moonRefl = 0.12; // bond albedo approx
-          float moonBrightness = uSolarConst*moonRefl*ndl/PI * 6.4e4; // scaled for unresolved->resolved disc display
-          color += vec3(0.92,0.93,0.98)*moonBrightness*disc;
+          float moonRefl = 0.12; // visual albedo of the lunar surface (Lambertian approximation; full-moon centre ~4.9e3 cd/m^2, real ~5e3)
+          float moonRadiance = uSolarConst*moonRefl*ndl/PI;
+          color += vec3(0.92,0.93,0.98)*moonRadiance*disc*tViewRay;
         }
       }
     }
@@ -455,45 +525,37 @@ void main(){
             float nSats = ditherSatelliteCount(nSatsExpected, r, P-planetC, n,
                                                 uShellSpacing, uNShellsF, uSatsPerShellF, uClumpSize);
 
-            // phase angle at satellite: sun-sat-observer
+            // phase angle at satellite: sun-sat-observer. Phase law: see panelGain()
+            // (measured Starlink curve by default; flat sun-locked panel with a
+            // back-face ratio as the alternative). Both are relative to face-on.
             float cosAlpha = clamp(-dot(uSunDir, rd), -1.0, 1.0);
-            float alpha = acos(cosAlpha);
-            // Phase law for a FLAT, permanently sun-normal solar array (not a
-            // sphere): per SpaceX's own brightness-mitigation writeup
-            // (BrightnessMitigationBestPracticesSatelliteOperators.pdf), the
-            // solar array is a dominant brightness driver, and their real
-            // mitigation is to roll it edge-on ("terminator tracking") during
-            // the twilight-crossing window when satellites are visible against
-            // a dark sky — at a stated 25% power cost. These satellites are
-            // power-generation-first and never perform that roll: the array
-            // normal stays locked to the Sun direction always. Since alpha
-            // (Sun-satellite-observer angle) is then exactly the angle
-            // between the array's face-normal and the satellite->observer
-            // direction, a flat Lambertian diffuser's own brightness law
-            // applies directly: brightness ∝ cos(alpha), and — unlike a
-            // sphere, which always shows some illuminated crescent all the
-            // way to alpha=180° — a flat panel simply isn't visible at all
-            // past alpha=90° (you're looking at its dark back/edge).
-            float phaseFn = max(cos(alpha), 0.0);
+            float phaseFn = panelGain(acos(cosAlpha));
 
             float dMeters = t*1000.0;
-            float fluxPerSat = uSolarConst * uAeffM2 * max(phaseFn,0.0) / (PI * dMeters*dMeters); // W/m^2 at observer
+            float fluxPerSat = uSolarConst * uAeffM2 * phaseFn / (PI * dMeters*dMeters); // W/m^2 at observer
+            float ringRadiance = nSats * fluxPerSat / max(pixelSolidAngle,1e-12);        // W/m^2/sr
 
-            float ringRadiance = nSats * fluxPerSat / max(pixelSolidAngle,1e-12); // W/m^2/sr - like
-
-            // simple self-occlusion by Earth's shadow: satellites in Earth's umbra are unlit
-            vec3 satDirFromEarth = normalize(P-planetC);
-            float earthShadow = smoothstep(-0.03,0.02, dot(satDirFromEarth,uSunDir));
-
-            color += vec3(1.0,0.98,0.95) * ringRadiance * earthShadow;
+            // No Earth-shadow term: every point of the terminator plane has
+            // dot(P,sun)=0 and radius >= 6821 km > Earth radius + atmosphere, so
+            // the whole ring is permanently sunlit (an earlier smoothstep here
+            // multiplied everything by a spurious constant 0.65).
+            color += vec3(1.0,0.98,0.95) * ringRadiance * tViewRay;
           }
         }
       }
     }
   }
 
-  // ---- normalisation step (NOT a hard clip): exponential tonemap on unbounded summed radiance ----
-  vec3 mapped = vec3(1.0) - exp(-color * uExposure);
+  if(uMeter>0.5){
+    // eye-adaptation meter: pack log2 luminance (cd/m^2) over [2^-30, 2^30] into two 8-bit channels
+    float Y = dot(color, LUMA)*LUMEN_PER_W;
+    float v = clamp((log2(max(Y,1e-9))+30.0)/60.0, 0.0, 1.0)*255.0;
+    float hi = floor(v);
+    gl_FragColor = vec4(hi/255.0, fract(v), 0.0, 1.0);
+    return;
+  }
+  // ---- normalisation step (NOT a hard clip): exponential tonemap on luminance-scaled radiance ----
+  vec3 mapped = vec3(1.0) - exp(-color * LUMEN_PER_W * uExposure);
   mapped = pow(clamp(mapped,0.0,1.0), vec3(1.0/2.2));
   gl_FragColor = vec4(mapped,1.0);
 }
@@ -503,9 +565,9 @@ void main(){
 attribute vec3 aDir;     // ENU unit vector (East, North, Up), geocentric ~ topocentric
 attribute float aMag;    // apparent visual magnitude
 attribute vec3 aColor;   // linear RGB, from B-V (stars) or fixed body colour (planets)
-uniform float uYaw, uPitch, uFovY, uAspect, uSunAlt;
+uniform float uYaw, uPitch, uFovY, uAspect, uExposure, uPixSr;
 varying vec3 vColor;
-varying float vBrightness;
+varying float vArg;
 void main(){
   vec3 rd = normalize(aDir);
   // exact inverse of the fragment shader's getRayDir(), so points line up with the ray-traced sky
@@ -520,14 +582,19 @@ void main(){
   float extinctionMag = 0.28*airmass;                       // ~0.28 mag/airmass, sea-level V band
   float effMag = aMag + extinctionMag;
 
-  float dayFade = 1.0 - smoothstep(-0.22, 0.05, sin(uSunAlt)); // fade through civil twilight
-  vBrightness = pow(10.0, -0.4*effMag) * dayFade;
-  vColor = aColor;
+  // Physical star brightness: flux of a V=0 star is 2.54e-6 lx = 2.71e-8 W/m^2
+  // (at 93.7 lm/W). The sprite spreads that flux over ~0.19*D^2 pixels
+  // (integral of the exp(-4r^2) falloff), so peak radiance = flux/(pixelSr*0.19*D^2).
+  float sizePx = clamp(9.0 - 1.6*effMag, 0.8, 9.0);
+  float flux = 2.71e-8 * pow(10.0, -0.4*effMag);
+  float peakRadiance = flux/(uPixSr*0.19*sizePx*sizePx);
+  vArg = peakRadiance * 93.7 * uExposure; // same tonemap argument as the main shader
+  vColor = aColor/max(dot(aColor, vec3(0.2126,0.7152,0.0722)), 1e-3); // keep hue, unit luminance
 
   float ty = tan(uFovY*0.5);
   float ndcx = (v.x/max(-v.z,1e-5))/(ty*uAspect);
   float ndcy = (v.y/max(-v.z,1e-5))/ty;
-  gl_PointSize = clamp(9.0 - 1.6*effMag, 0.8, 9.0);
+  gl_PointSize = sizePx;
 
   if(v.z>=0.0 || alt<-0.02){ gl_Position = vec4(2.0,2.0,2.0,1.0); }
   else { gl_Position = vec4(ndcx, ndcy, 0.0, 1.0); }
@@ -537,14 +604,15 @@ void main(){
 <script id="starfs" type="x-shader/x-fragment">
 precision mediump float;
 varying vec3 vColor;
-varying float vBrightness;
+varying float vArg;
 void main(){
   vec2 c = gl_PointCoord*2.0-1.0;
   float falloff = exp(-dot(c,c)*4.0);
-  // additive; deliberately not re-normalised against the main HDR sum (documented
-  // simplification — stars/planets are a sparse point-source overlay on top of the
-  // already-tonemapped sky, so only their own pixels can locally clip).
-  gl_FragColor = vec4(vColor * vBrightness * falloff * 40.0, 1.0);
+  // Tonemapped with the same curve and exposure as the sky, then added to it
+  // (additive on the already-tonemapped sky: exact against black, slightly
+  // over-bright where the sky itself is bright — but there the star term is ~0).
+  vec3 t = vColor*(1.0-exp(-vArg*falloff));
+  gl_FragColor = vec4(pow(clamp(t,0.0,1.0), vec3(1.0/2.2)), 1.0);
 }
 </script>
 
@@ -666,7 +734,18 @@ const BASELINE_MAG_AT_1000KM = 5.08; // Mallama et al. arXiv:2306.06657, unmitig
 const BASELINE_DIST_M = 1000 * KM;
 const baselineFluxRatio = Math.pow(10, -0.4*(BASELINE_MAG_AT_1000KM - SUN_APPARENT_MAG));
 const baselineFlux_Wm2 = baselineFluxRatio * SOLAR_CONST;                    // W/m^2 at 1000km, phase=0
-const A_EFF_BASELINE_M2 = baselineFlux_Wm2 * Math.PI * BASELINE_DIST_M*BASELINE_DIST_M / SOLAR_CONST;
+// Mallama & Cole 2022 (arXiv:2111.09735) unified quadratic for unmitigated
+// ("Original") Starlinks: 1000-km magnitude vs phase angle (degrees), RMS 0.39 mag,
+// brightest at both small and large angles, faintest near 93 deg. Their 1000-km
+// sample mean is 5.89. The 5.08 above is likewise a sample mean (not phase-
+// corrected), so it corresponds to the phase function's value at the sample-mean
+// phase, NOT to face-on. We therefore anchor A_eff at face-on by dividing by the
+// measured gain at the sample mean (an ASSUMPTION: the Mini sample's phase mix
+// resembles the Original sample's).
+const MEASURED_PHASE_FIT = {a0:3.646, a1:0.05293, a2:-0.0002857, sampleMeanMag:5.89};
+function measuredPhaseMag(deg){ const f=MEASURED_PHASE_FIT; return f.a0 + f.a1*deg + f.a2*deg*deg; }
+const MEASURED_GAIN_AT_SAMPLE_MEAN = Math.pow(10, -0.4*(MEASURED_PHASE_FIT.sampleMeanMag - MEASURED_PHASE_FIT.a0));
+const A_EFF_BASELINE_M2 = baselineFlux_Wm2 * Math.PI * BASELINE_DIST_M*BASELINE_DIST_M / SOLAR_CONST / MEASURED_GAIN_AT_SAMPLE_MEAN;
 
 const P0_KW = 25.0;               // ASSUMED baseline Starlink V2 Mini power (unsourced estimate; scales A_eff linearly)
 const PHYSICAL_AREA0_M2 = 120.0;  // ASSUMED baseline array area (unsourced; display-only, never enters the light maths)
@@ -693,6 +772,12 @@ const SAT_TYPES = {
 function satTypeKey(kw){
   return Object.keys(SAT_TYPES).find(k=>SAT_TYPES[k].kw===kw) || 'custom';
 }
+// Phase law: 'measured' (default; empirical Starlink curve) or 'flat' (sun-locked
+// two-sided flat panel). The default back-face ratio is the least-squares fit of
+// rho*|cos a| to the measured curve over a=95..150 deg (where the ring is seen from the night side).
+const DEFAULT_BACK_FACE_RATIO = 0.26;
+let PHASE_MODE = 'measured';
+let BACK_FACE_RATIO = DEFAULT_BACK_FACE_RATIO;
 let CLUMP_SIZE = 20; // satellites grouped per visual glint; see ditherSatelliteCount comment
 let SCALE, A_EFF_M2, PHYSICAL_AREA_SCALED_M2, R_IN_KM, R_OUT_KM, RING_AREA_KM2, SIGMA, SATS_PER_SHELL;
 
@@ -711,19 +796,11 @@ recomputeConstellationConstants();
 // ---- shared brightness-physics functions (used by the HUD readout below,
 // and unit-tested directly in runAllTests() rather than only smoke-tested) ----
 function panelPhaseFunction(alphaRad){
-  // Phase law for a FLAT, permanently sun-normal solar array — see the long
-  // comment beside the matching GLSL code in the fragment shader for the
-  // full reasoning (SpaceX BrightnessMitigationBestPracticesSatelliteOperators.pdf).
-  // Because the array normal is locked to the Sun direction (these
-  // satellites can't afford the 25% power cost of rolling edge-on the way
-  // real second-generation Starlink does), alpha (Sun-satellite-observer
-  // angle) is exactly the angle between the array face and the direction
-  // toward the observer, so brightness follows a simple flat-Lambertian
-  // cosine law — including going exactly to zero past alpha=90°, unlike a
-  // sphere (see sphericalBodyPhaseFunction below), which never fully vanishes
-  // until alpha=180°.
+  // Brightness relative to face-on (alpha=0). See panelGain() in the shader.
   const a = Math.max(0, Math.min(Math.PI, alphaRad));
-  return Math.max(Math.cos(a), 0);
+  if(PHASE_MODE==='flat'){ const c = Math.cos(a); return c>=0 ? c : -c*BACK_FACE_RATIO; }
+  const deg = a*180/Math.PI;
+  return Math.pow(10, -0.4*(measuredPhaseMag(deg) - measuredPhaseMag(0)));
 }
 function sphericalBodyPhaseFunction(alphaRad){
   // Lambertian-SPHERE phase law (e.g. a planet or a tumbling/non-tracking
@@ -740,9 +817,43 @@ function satelliteFluxAtObserver(distanceKm, phaseAngleRad, aEffM2){
   const phase = Math.max(panelPhaseFunction(phaseAngleRad), 0);
   return SOLAR_CONST * aEffM2 * phase / (Math.PI * dMeters*dMeters); // W/m^2 at the observer
 }
+// Expected (undithered, un-extincted) ring radiance in W/m^2/sr along unit ENU
+// ray rd, given the unit ENU Sun direction n — the CPU twin of the shader's ring
+// block. Satellites per steradian = sigma * t^2 / cos(theta).
+function ringExpectedRadiance(rd, n){
+  if(rd[2] < 0) return 0;
+  const denom = rd[0]*n[0]+rd[1]*n[1]+rd[2]*n[2];
+  if(Math.abs(denom) <= 1e-6) return 0;
+  const ro = [0,0,0.0002], c = [0,0,-REARTH_KM];
+  const t = ((c[0]-ro[0])*n[0]+(c[1]-ro[1])*n[1]+(c[2]-ro[2])*n[2]) / denom;
+  if(t <= 0) return 0;
+  const oc = [ro[0]-c[0], ro[1]-c[1], ro[2]-c[2]];
+  const b = oc[0]*rd[0]+oc[1]*rd[1]+oc[2]*rd[2];
+  const disc = b*b - (oc[0]*oc[0]+oc[1]*oc[1]+oc[2]*oc[2] - REARTH_KM*REARTH_KM);
+  if(disc >= 0){ const tE = -b - Math.sqrt(disc); if(tE > 0 && tE < t) return 0; }
+  const P = [ro[0]+rd[0]*t-c[0], ro[1]+rd[1]*t-c[1], ro[2]+rd[2]*t-c[2]];
+  const r = Math.hypot(P[0],P[1],P[2]);
+  if(r < R_IN_KM || r > R_OUT_KM) return 0;
+  const satsPerSr = SIGMA * t*t / Math.max(Math.abs(denom), 0.02);
+  const alpha = Math.acos(Math.max(-1, Math.min(1, -denom)));
+  return satsPerSr * satelliteFluxAtObserver(t, alpha);
+}
 function fluxToApparentMagnitude(fluxWm2){
   return SUN_APPARENT_MAG - 2.5*Math.log10(fluxWm2/SOLAR_CONST);
 }
+
+// ---- eye-adaptation exposure ("what a human would see") ----
+const LUMEN_PER_W = 93.7; // luminous efficacy of sunlight, lm/W
+// Exposure (1/(cd/m^2)) that maps the adaptation luminance La to a display
+// mid-level which itself darkens at low light (so a dark night sky renders dark,
+// not mid-grey): mid = 0.18 * clamp((log10 La + 4)/4, 0.08, 1); tonemap is 1-exp(-L*E).
+function adaptationExposure(laCdM2){
+  const la = Math.max(laCdM2, 3e-3); // below ~3e-3 cd/m^2 a display can't show more anyway; keeps a dark-site airglow sky (2.7e-4) near black
+  const mid = 0.18*Math.min(Math.max((Math.log10(la)+4)/4, 0.08), 1);
+  return -Math.log(1-mid)/la;
+}
+let adaptLog2 = null, lastAdaptMs = 0; // smoothed log2 adaptation luminance (cd/m^2)
+function resetAdaptation(){ adaptLog2 = null; }
 
 const GM_EARTH = 3.986004418e14; // m^3/s^2, standard gravitational parameter
 function keplerianAngularRate(rKm){
@@ -1048,7 +1159,7 @@ gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
 
 const U = {};
 ['uRes','uFovY','uYaw','uPitch','uSunDir','uMoonDir','uMoonAngRad','uMoonIllum',
- 'uExposure','uRearth','uRin','uRout','uSigma','uAeffM2','uSolarConst',
+ 'uExposure','uMeter','uPhaseMode','uBackFace','uRearth','uRin','uRout','uSigma','uAeffM2','uSolarConst',
  'uShellDrift','uShellSpacing','uNShellsF','uSatsPerShellF','uClumpSize']
  .forEach(name=>U[name]=gl.getUniformLocation(prog,name));
 
@@ -1063,7 +1174,38 @@ if(!gl.getProgramParameter(starProg, gl.LINK_STATUS)){
   console.error(gl.getProgramInfoLog(starProg));
 }
 const SU = {};
-['uYaw','uPitch','uFovY','uAspect','uSunAlt'].forEach(n=>SU[n]=gl.getUniformLocation(starProg,n));
+['uYaw','uPitch','uFovY','uAspect','uExposure','uPixSr'].forEach(n=>SU[n]=gl.getUniformLocation(starProg,n));
+/* ---- eye-adaptation meter: tiny offscreen render of the same shader, packed log-luminance ---- */
+let meterFbo = null, meterTex = null, meterW = 0, meterH = 0;
+function measureSceneLuminance(){
+  const w = 48, h = Math.max(8, Math.round(w*canvas.height/canvas.width));
+  if(!meterFbo || meterW!==w || meterH!==h){
+    meterFbo = meterFbo || gl.createFramebuffer(); meterTex = meterTex || gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, meterTex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, meterFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,meterTex,0);
+    meterW = w; meterH = h;
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, meterFbo);
+  gl.viewport(0,0,w,h);
+  gl.uniform2f(U.uRes, w, h);
+  gl.uniform1f(U.uMeter, 1);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  const px = new Uint8Array(w*h*4);
+  gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.uniform2f(U.uRes, canvas.width, canvas.height);
+  gl.uniform1f(U.uMeter, 0);
+  let sum = 0;
+  for(let i=0;i<w*h;i++){ sum += ((px[i*4] + px[i*4+1]/255)/255)*60 - 30; }
+  return sum/(w*h); // mean log2 luminance (cd/m^2): the geometric mean
+}
 const aDirLoc = gl.getAttribLocation(starProg,'aDir');
 const aMagLoc = gl.getAttribLocation(starProg,'aMag');
 const aColorLoc = gl.getAttribLocation(starProg,'aColor');
@@ -1141,6 +1283,8 @@ const totalSatsInput = document.getElementById('totalSats');
 const numShellsInput = document.getElementById('numShells');
 const pvKwInput = document.getElementById('pvKw');
 const satTypeSelect = document.getElementById('satType');
+const phaseSelect = document.getElementById('phaseLaw');
+const backFaceInput = document.getElementById('backFace');
 const clumpSizeInput = document.getElementById('clumpSize');
 const btnPlay1x = document.getElementById('btnPlay1x');
 const btnPause = document.getElementById('btnPause');
@@ -1195,12 +1339,15 @@ function defaultDatetimeString(){
 function applyDefaults(){
   dtInput.value = defaultDatetimeString();
   latInput.value = 38.5449; lonInput.value = -121.7405;
-  expInput.value = -1; fovDeg = 100; fovInput.value = 100;
+  expInput.value = 0; fovDeg = 100; fovInput.value = 100;
   yaw = 0; pitch = 0;
   totalSatsInput.value = 1000000; numShellsInput.value = 50; pvKwInput.value = 120;
   TOTAL_SATS = 1000000; N_SHELLS = 50; P_TARGET_KW = 120;
   CLUMP_SIZE = 20; clumpSizeInput.value = 20;
+  PHASE_MODE = 'measured'; BACK_FACE_RATIO = DEFAULT_BACK_FACE_RATIO;
   recomputeConstellationConstants();
+  syncPhaseUI();
+  resetAdaptation();
 }
 function setPlayUI(){
   btnPlay1x.classList.toggle('active', playing && playSpeed===1);
@@ -1220,9 +1367,12 @@ function applyParamsFromURL(){
   if(p.has('totalSats')){ TOTAL_SATS = Math.max(1, parseFloat(p.get('totalSats'))); totalSatsInput.value = TOTAL_SATS; }
   if(p.has('shells')){ N_SHELLS = Math.min(MAX_SHELLS, Math.max(1, parseFloat(p.get('shells')))); numShellsInput.value = N_SHELLS; }
   if(p.has('pvkw')){ P_TARGET_KW = Math.max(0.1, parseFloat(p.get('pvkw'))); pvKwInput.value = P_TARGET_KW; }
+  if(p.get('phase')==='flat') PHASE_MODE = 'flat';
+  if(p.has('back')){ const b = parseFloat(p.get('back')); if(isFinite(b) && b>=0) BACK_FACE_RATIO = b; }
   if(p.has('clump')){ CLUMP_SIZE = Math.max(1, parseFloat(p.get('clump'))); clumpSizeInput.value = CLUMP_SIZE; }
   recomputeConstellationConstants();
   syncSatTypeMenu();
+  syncPhaseUI();
   const playParam = p.get('play');
   playing = playParam === '1' || playParam === '10';
   playSpeed = playParam === '10' ? 10 : 1;
@@ -1244,6 +1394,8 @@ function updateURL(){
   p.set('totalSats', String(TOTAL_SATS));
   p.set('shells', String(N_SHELLS));
   p.set('pvkw', String(P_TARGET_KW));
+  p.set('phase', PHASE_MODE);
+  p.set('back', String(BACK_FACE_RATIO));
   p.set('clump', String(CLUMP_SIZE));
   history.replaceState(null, '', '?'+p.toString());
 }
@@ -1265,6 +1417,14 @@ lonInput.addEventListener('change', ()=>scheduleUrlUpdate(true));
 expInput.addEventListener('input', ()=>scheduleUrlUpdate(false));
 expInput.addEventListener('change', ()=>scheduleUrlUpdate(true));
 
+function syncPhaseUI(){
+  phaseSelect.value = PHASE_MODE;
+  backFaceInput.value = BACK_FACE_RATIO;
+  backFaceInput.disabled = PHASE_MODE!=='flat'; // the ratio is meaningless for the measured curve
+}
+phaseSelect.addEventListener('change', ()=>{ PHASE_MODE = phaseSelect.value; syncPhaseUI(); scheduleUrlUpdate(true); });
+backFaceInput.addEventListener('input', ()=>{ const b=parseFloat(backFaceInput.value); if(isFinite(b)&&b>=0) BACK_FACE_RATIO=b; scheduleUrlUpdate(false); });
+backFaceInput.addEventListener('change', ()=>{ syncPhaseUI(); scheduleUrlUpdate(true); });
 function syncSatTypeMenu(){ satTypeSelect.value = satTypeKey(P_TARGET_KW); }
 satTypeSelect.addEventListener('change', ()=>{
   const t = SAT_TYPES[satTypeSelect.value];
@@ -1311,6 +1471,13 @@ btnPause.addEventListener('click', ()=>{
 const PRESETS = {
   davis:   { lat: 38.5449,  lon: -121.7405, dt: "2026-12-22T00:55:00" }, // 2026-12-21 16:55 PST
   nairobi: { lat: -1.2864,  lon: 36.8172,   dt: "2026-09-21T15:29:00" }, // 2026-09-21 18:29 EAT
+  // Worst cases. A numerical scan (lat -80..80, four dates, every 10 min) showed the ring's peak
+  // brightness depends almost only on how far the Sun is below the horizon (the observer's distance
+  // from the terminator plane), not on latitude/season; these pick the extremes that matter:
+  worstEqSunset:  { lat: 0,  lon: 0, dt: "2026-09-23T17:55:00" }, // equinox sunset on the equator: plane vertical, ring through the zenith, peak ring luminance (~1 cd/m²) but bright sky
+  worstEqNaut:    { lat: 0,  lon: 0, dt: "2026-09-23T18:41:00" }, // same, Sun 12° down: ring far brighter than the fading sky
+  worstMid60:     { lat: 60, lon: 0, dt: "2026-06-22T00:02:00" }, // midsummer midnight at 60°N, Sun only 6.6° down: ring up all night
+  worstMid52:     { lat: 52, lon: 0, dt: "2026-06-22T00:02:00" }, // midsummer midnight at 52°N, Sun 14.6° down: darkest sky with the ring still up
 };
 presetMenu.addEventListener('change', ()=>{
   const choice = presetMenu.value;
@@ -1335,6 +1502,7 @@ presetMenu.addEventListener('change', ()=>{
     const pr = PRESETS[choice];
     latInput.value = pr.lat; lonInput.value = pr.lon; dtInput.value = pr.dt;
     simMs = dateFromLocalString(dtInput.value).getTime();
+    resetAdaptation();
     scheduleUrlUpdate(true);
   }
 });
@@ -1386,7 +1554,9 @@ function computeSceneAndRender(){
   gl.uniform3f(U.uMoonDir, moonHoriz.dirENU[0], moonHoriz.dirENU[1], moonHoriz.dirENU[2]);
   gl.uniform1f(U.uMoonAngRad, moonAngRad);
   gl.uniform1f(U.uMoonIllum, moon.illum);
-  gl.uniform1f(U.uExposure, Math.pow(2, parseFloat(expInput.value)));
+  gl.uniform1f(U.uPhaseMode, PHASE_MODE==='flat' ? 1 : 0);
+  gl.uniform1f(U.uBackFace, BACK_FACE_RATIO);
+  gl.uniform1f(U.uMeter, 0);
   gl.uniform1f(U.uRearth, REARTH_KM);
   gl.uniform1f(U.uRin, R_IN_KM);
   gl.uniform1f(U.uRout, R_OUT_KM);
@@ -1403,6 +1573,17 @@ function computeSceneAndRender(){
   gl.uniform1f(U.uNShellsF, N_SHELLS);
   gl.uniform1f(U.uSatsPerShellF, SATS_PER_SHELL);
   gl.uniform1f(U.uClumpSize, CLUMP_SIZE);
+
+  // eye adaptation: meter the scene, smooth in time (~0.5 s), derive exposure
+  const targetLog2 = measureSceneLuminance();
+  const nowMs = performance.now();
+  if(adaptLog2===null) adaptLog2 = targetLog2;
+  else adaptLog2 += (targetLog2-adaptLog2)*(1-Math.exp(-Math.max(nowMs-lastAdaptMs,0)/500));
+  lastAdaptMs = nowMs;
+  const adaptLum = Math.pow(2, adaptLog2);
+  const exposureNow = adaptationExposure(adaptLum) * Math.pow(2, parseFloat(expInput.value));
+  window.__adapt = {adaptLum, exposure: exposureNow};
+  gl.uniform1f(U.uExposure, exposureNow);
 
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 
@@ -1443,7 +1624,11 @@ function computeSceneAndRender(){
     gl.uniform1f(SU.uPitch, pitch);
     gl.uniform1f(SU.uFovY, toRad(fovDeg));
     gl.uniform1f(SU.uAspect, canvas.width/canvas.height);
-    gl.uniform1f(SU.uSunAlt, toRad(sunHoriz.alt));
+    gl.uniform1f(SU.uExposure, exposureNow);
+    {
+      const tyS = Math.tan(toRad(fovDeg)/2), asp = canvas.width/canvas.height;
+      gl.uniform1f(SU.uPixSr, (2*tyS*asp/canvas.width)*(2*tyS/canvas.height)); // centre-pixel solid angle
+    }
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
@@ -1523,9 +1708,10 @@ function computeSceneAndRender(){
       }
     }
   }
-  document.getElementById('bigCount').textContent = "Satellites under cursor (rendered) = " + bigVal;
+  document.getElementById('bigCount').textContent = "Under cursor: " + (/^\d+$/.test(bigVal) ? bigVal + " sats" : bigVal);
   document.getElementById('bigCountSub').textContent = bigSub;
 
+  document.getElementById('brief').textContent = `Sun ${sunHoriz.alt.toFixed(1)}° · scene ${window.__adapt.adaptLum.toPrecision(2)} cd/m²`;
   setGrid([
     ["Julian date", jd.toFixed(5)],
     ["Sun alt / az", `${sunHoriz.alt.toFixed(2)}° / ${sunHoriz.az.toFixed(2)}°`],
@@ -1536,6 +1722,8 @@ function computeSceneAndRender(){
     ["Total satellites", TOTAL_SATS.toLocaleString()+` across ${N_SHELLS.toLocaleString()} shells (${SATS_PER_SHELL.toLocaleString(undefined,{maximumFractionDigits:1})}/shell)`],
     ["Ring surface density σ", SIGMA.toExponential(3)+" /km²"],
     ["Effective reflective cross-section", A_EFF_M2.toFixed(2)+" m² (luminosity-calibrated, ×"+SCALE.toFixed(2)+" vs "+P0_KW.toFixed(0)+"kW baseline, now at "+P_TARGET_KW.toFixed(0)+"kW)"],
+    ["Eye adaptation", `${(window.__adapt.adaptLum).toExponential(2)} cd/m² → exposure ${(window.__adapt.exposure).toExponential(2)} /(cd/m²)`],
+    ["Phase law", PHASE_MODE==='flat' ? `flat panel, back-face ratio ${BACK_FACE_RATIO}` : "measured Starlink (Mallama & Cole 2022)"],
     ["Satellite type", (SAT_TYPES[satTypeKey(P_TARGET_KW)] ? SAT_TYPES[satTypeKey(P_TARGET_KW)].label+", "+SAT_TYPES[satTypeKey(P_TARGET_KW)].dims : "custom "+P_TARGET_KW+" kW")+" — size not used in the brightness math"],
     ["Star catalogue", N_STARS.toLocaleString()+" brightest stars (mag "+
       Math.min(...Array.from({length:N_STARS},(_,i)=>STAR_DATA[i*6+2])).toFixed(2)+" to "+
@@ -1789,32 +1977,65 @@ function runAllTests(){
   });
 
   // ==========================================================================
-  group('Per-satellite brightness physics (flat, sun-locked solar array)', ()=>{
+  group('Per-satellite brightness physics (measured and flat phase laws)', ()=>{
+    // run fn under a given phase law, restoring the user's setting afterwards
+    function withPhase(mode, back, fn){
+      const m0 = PHASE_MODE, b0 = BACK_FACE_RATIO;
+      PHASE_MODE = mode; if(back!==undefined) BACK_FACE_RATIO = back;
+      try{ fn(); } finally { PHASE_MODE = m0; BACK_FACE_RATIO = b0; }
+    }
     test('panelPhaseFunction(0) = 1 (looking straight at the sun-facing side)', ()=>{
       approx(panelPhaseFunction(0), 1.0, 1e-9);
     });
-    test('panelPhaseFunction(π/2) = 0 exactly (array edge-on to the observer)', ()=>{
-      approx(panelPhaseFunction(Math.PI/2), 0.0, 1e-12);
+    test('measured law: matches the published quadratic, faintest near 93°, brighter again toward 180°', ()=>{
+      withPhase('measured', undefined, ()=>{
+        for(const d of [30,60,90,120,150]){
+          const expected = Math.pow(10, -0.4*((3.646+0.05293*d-0.0002857*d*d) - 3.646));
+          approx(panelPhaseFunction(d*Math.PI/180), expected, 1e-9, `alpha=${d}`);
+        }
+        const g = d=>panelPhaseFunction(d*Math.PI/180);
+        assert(g(93) < g(60) && g(93) < g(150), 'minimum should sit between 60° and 150°');
+        assert(g(180) > g(120), 'back-lit satellites get brighter again');
+        assert(g(100) > 0.05, 'measured curve has a non-zero floor around 100° (not a cosine law)');
+      });
     });
-    test('panelPhaseFunction is exactly zero for every alpha beyond π/2 (looking at the unlit back)', ()=>{
-      for(let a=Math.PI/2; a<=Math.PI; a+=0.1) approx(panelPhaseFunction(a), 0.0, 1e-12, `alpha=${a.toFixed(2)}`);
-    });
-    test('panelPhaseFunction decreases monotonically from 0 to π/2', ()=>{
-      let prev = panelPhaseFunction(0);
-      for(let a=0.1; a<=Math.PI/2; a+=0.1){
-        const v = panelPhaseFunction(a);
-        assert(v <= prev + 1e-9, `phase function increased at alpha=${a.toFixed(2)} (${v} > ${prev})`);
-        prev = v;
+    test('default back-face ratio equals the least-squares fit to the measured curve over 95–150°', ()=>{
+      let num=0, den=0;
+      for(let d=95; d<=150; d++){
+        const c = Math.abs(Math.cos(d*Math.PI/180));
+        const r = Math.pow(10, -0.4*(measuredPhaseMag(d)-measuredPhaseMag(0)));
+        num += r*c; den += c*c;
       }
+      approx(DEFAULT_BACK_FACE_RATIO, num/den, 0.005);
     });
-    test('panelPhaseFunction diverges from the (unused) sphere model away from alpha=0 — this is the point', ()=>{
-      // both models agree at alpha=0 (that's where the baseline was
-      // calibrated), but a flat sun-locked panel goes dark past 90° while a
-      // sphere never fully vanishes until 180° — confirms the fix actually
-      // changed behaviour rather than silently doing the same thing
-      approx(panelPhaseFunction(0), sphericalBodyPhaseFunction(0), 1e-9, 'must still agree at alpha=0');
-      assert(panelPhaseFunction(Math.PI*0.75) === 0, 'flat panel must be fully dark at alpha=135°');
-      assert(sphericalBodyPhaseFunction(Math.PI*0.75) > 0, 'sphere model would still show some crescent at alpha=135°');
+    test('flat law: back face scales with the ratio; ratio 0 recovers a one-sided panel', ()=>{
+      withPhase('flat', 0.4, ()=>{
+        approx(panelPhaseFunction(Math.PI), 0.4, 1e-12);
+        approx(panelPhaseFunction(Math.PI*0.75), 0.4*Math.cos(Math.PI/4), 1e-12);
+      });
+      withPhase('flat', 0, ()=>{ approx(panelPhaseFunction(Math.PI*0.75), 0, 1e-12); });
+    });
+    test('default dusk (Davis, 21 Dec): ring satellites are NOT dark (regression: one-sided cosine law gave exactly zero)', ()=>{
+      for(const mode of ['measured','flat']) withPhase(mode, DEFAULT_BACK_FACE_RATIO, ()=>{
+        for(const aDeg of [95,105,115]) assert(panelPhaseFunction(aDeg*Math.PI/180) > 0.02, `${mode}: alpha=${aDeg} too dark`);
+      });
+    });
+    test('flat law: edge-on (π/2) is exactly zero; front lobe decreases monotonically 0..π/2', ()=>{
+      withPhase('flat', DEFAULT_BACK_FACE_RATIO, ()=>{
+        approx(panelPhaseFunction(Math.PI/2), 0.0, 1e-12);
+        let prev = panelPhaseFunction(0);
+        for(let a=0.1; a<=Math.PI/2; a+=0.1){
+          const v = panelPhaseFunction(a);
+          assert(v <= prev + 1e-9, `increased at alpha=${a.toFixed(2)}`);
+          prev = v;
+        }
+      });
+    });
+    test('flat law differs from the sphere model: sphere is brighter past 90° than a one-sided panel', ()=>{
+      withPhase('flat', 0, ()=>{
+        assert(panelPhaseFunction(Math.PI*0.75) === 0, 'one-sided panel dark at 135°');
+        assert(sphericalBodyPhaseFunction(Math.PI*0.75) > 0, 'sphere shows a crescent at 135°');
+      });
     });
     test('flux obeys inverse-square law with distance at fixed phase angle', ()=>{
       const f1 = satelliteFluxAtObserver(500, 0.5);
@@ -1826,18 +2047,23 @@ function runAllTests(){
       const f2 = satelliteFluxAtObserver(700, 1.0, 3.0);
       approx(f2/f1, 3.0, 1e-9);
     });
-    test('flux is exactly zero for any phase angle at or beyond 90°, regardless of distance/area', ()=>{
+    test('one-sided flat panel gives exactly zero flux at or beyond 90°, regardless of distance/area', ()=>{
+      withPhase('flat', 0, ()=>{
       approx(satelliteFluxAtObserver(600, Math.PI, 5.0), 0.0, 1e-15);
       approx(satelliteFluxAtObserver(600, Math.PI/2, 5.0), 0.0, 1e-15);
       approx(satelliteFluxAtObserver(300, Math.PI*0.6, 50.0), 0.0, 1e-15);
+      });
     });
     test('flux is always non-negative for any phase angle', ()=>{
       for(let a=0; a<=Math.PI; a+=0.2) assert(satelliteFluxAtObserver(600, a) >= 0, `negative flux at alpha=${a}`);
     });
-    test('baseline calibration is self-consistent: flux at (1000km, α=0, A_eff_baseline) round-trips to the source magnitude 5.08', ()=>{
-      const flux = satelliteFluxAtObserver(1000, 0, A_EFF_BASELINE_M2);
-      const mag = fluxToApparentMagnitude(flux);
-      approx(mag, BASELINE_MAG_AT_1000KM, 1e-6);
+    test('baseline calibration: at the phase angle where the measured curve equals the sample mean (5.89), flux round-trips to the source magnitude 5.08', ()=>{
+      withPhase('measured', undefined, ()=>{
+        let lo=0, hi=93; // bisect measuredPhaseMag(a)=5.89 on the rising branch
+        for(let i=0;i<60;i++){ const mid=(lo+hi)/2; if(measuredPhaseMag(mid) < MEASURED_PHASE_FIT.sampleMeanMag) lo=mid; else hi=mid; }
+        const flux = satelliteFluxAtObserver(1000, lo*Math.PI/180, A_EFF_BASELINE_M2);
+        approx(fluxToApparentMagnitude(flux), BASELINE_MAG_AT_1000KM, 1e-6);
+      });
     });
     test('fluxToApparentMagnitude/satelliteFluxAtObserver agree with the Sun itself at flux=solar constant', ()=>{
       approx(fluxToApparentMagnitude(SOLAR_CONST), SUN_APPARENT_MAG, 1e-9);
@@ -1890,11 +2116,11 @@ function runAllTests(){
         // hardcoded magic number — guards against the derivation drifting
         const fluxRatio = Math.pow(10, -0.4*(BASELINE_MAG_AT_1000KM - SUN_APPARENT_MAG));
         const baselineFlux = fluxRatio * SOLAR_CONST;
-        const recomputedBaseline = baselineFlux * Math.PI * BASELINE_DIST_M*BASELINE_DIST_M / SOLAR_CONST;
+        const recomputedBaseline = baselineFlux * Math.PI * BASELINE_DIST_M*BASELINE_DIST_M / SOLAR_CONST / MEASURED_GAIN_AT_SAMPLE_MEAN;
         approx(A_EFF_BASELINE_M2, recomputedBaseline, 1e-9);
         approx(SCALE, 4.8, 1e-9);
         approx(A_EFF_M2, A_EFF_BASELINE_M2*4.8, 1e-9);
-        inRange(A_EFF_M2, 2.0, 3.5, 'sanity envelope around the ~2.82 m² expected result');
+        inRange(A_EFF_M2, 15, 30, 'sanity envelope around the ~22.3 m² expected result (face-on anchored, see MEASURED_GAIN_AT_SAMPLE_MEAN)');
       } finally { restoreConstellation(); }
     });
     test('physical array size (illustrative only) is NOT used to derive A_EFF_M2', ()=>{
@@ -2139,6 +2365,44 @@ function runAllTests(){
       let dd = shellDriftRad(0, SHELL_SPACING, t+1) - shellDriftRad(0, SHELL_SPACING, t);
       if(dd < -Math.PI) dd += 2*Math.PI;
       approx(dd, w, 1e-9);
+    });
+  });
+
+  // ==========================================================================
+  group('Radiometry and eye-adaptation exposure', ()=>{
+    function lumAt(dtString, la, lo){
+      const s0 = {dt:dtInput.value, lat:latInput.value, lon:lonInput.value, sim:simMs};
+      try{
+        dtInput.value = dtString; latInput.value = la; lonInput.value = lo;
+        simMs = dateFromLocalString(dtString).getTime();
+        resetAdaptation(); computeSceneAndRender();
+        return window.__adapt.adaptLum;
+      } finally { dtInput.value=s0.dt; latInput.value=s0.lat; lonInput.value=s0.lon; simMs=s0.sim; resetAdaptation(); }
+    }
+    test('adaptationExposure: strictly decreasing in luminance, finite, positive', ()=>{
+      let prev = Infinity;
+      for(const l of [1e-5,1e-4,1e-3,1e-2,1e-1,1,10,1e2,1e3,1e4]){
+        const e = adaptationExposure(l);
+        assert(isFinite(e) && e>0 && e<=prev, `exposure not decreasing at ${l}`);
+        prev = e;
+      }
+    });
+    test('adapted exposure maps the adaptation luminance to a mid-level that darkens at low light', ()=>{
+      const level = l => 1-Math.exp(-l*adaptationExposure(l));
+      approx(level(1000), 0.18, 1e-9); approx(level(1), 0.18, 1e-9);
+      assert(level(1e-3) < level(1e-1) && level(1e-1) < level(1), 'mid-level should fall with luminance');
+      assert(level(1e-4) < 0.03, 'a dark night sky must render near black');
+    });
+    test('GPU meter: clear noon sky is ~10^3-10^5 cd/m² (Davis, 21 Jun, 20:00 UTC)', ()=>{
+      const l = lumAt('2026-06-21T20:00:00', 38.5449, -121.7405);
+      inRange(Math.log10(l), 2.5, 5.0, 'log10 luminance (geometric mean incl. ground)');
+    });
+    test('GPU meter: moonless night is far darker than dusk, which is far darker than noon', ()=>{
+      const noon = lumAt('2026-06-21T20:00:00', 38.5449, -121.7405);
+      const dusk = lumAt('2026-12-22T00:55:00', 38.5449, -121.7405);
+      const night = lumAt('2026-12-22T11:00:00', 38.5449, -121.7405);
+      assert(noon > 30*dusk && dusk > 30*night, `noon ${noon}, dusk ${dusk}, night ${night}`);
+      assert(night < 0.05, 'night mean luminance should be below 0.05 cd/m² (moon aside)');
     });
   });
 
